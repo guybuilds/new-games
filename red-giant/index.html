@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>עולם הענק האדום · רובע הבועות</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧱</text></svg>">
 <style>
   :root { --gold:#ffd23f; --ink:#1b1b2f; --panel:rgba(20,24,48,.55); }
   html,body{margin:0;height:100%;overflow:hidden;background:#8fd3ff;font-family:"Segoe UI",Arial,sans-serif;
@@ -172,7 +172,7 @@
   <p style="font-size:clamp(18px,3vw,26px)">לחקור, לאסוף ולבנות — עם הענק האדום והענק הירוק!</p>
   <p>עקבו אחרי בובספוג לרובע הבועות. חפשו שלוש פנינים במזללה, באחו המדוזות ובלגונה. 🫧<br>התקרבו לאוצרות כדי לאסוף אותם. התקרבו למתקנים והם יפעלו מעצמם.<br>אפשר להיכנס למזללה ולתיאטרון, לעלות על הקרוסלה ולאסוף גלויות מהאי!</p>
   <p>צריכים רעיון? לחצו על ״עזרה״ ובובספוג יציע מה לנסות.</p>
-  <div class="row"><button class="btn focusable" id="bStart">התחל לשחק</button></div>
+  <div class="row" id="menuRow"><button class="btn focusable" id="bStart">התחל לשחק</button><button class="btn blue focusable" id="bHulk">🚀 לשחק עם הלק באסטר</button></div>
   <p class="keys">מקלדת: WASD/חיצים לזוז • רווח לקפוץ (להחזיק = לטוס) • E או J פעולה • Q/Tab דמות הבאה • C בחירת דמות • גרירת עכבר או Z/X מסובבים מצלמה • H הפעלה או הפסקה של ההדרכה • G בקשת עזרה</p>
   <p class="keys">🎮 שלט: הסטיק השמאלי מזיז את הדמות, הימני מסובב את המצלמה • A לקפיצה • X לפעולה • LB/RB להחלפה מהירה • Y לבחירת דמות • כפתור התצוגה להדרכה • לחיצה על הסטיק הימני לבקשת עזרה • Start לעצירה</p>
   <a class="menu-home" href="../index.html">לבחירת משחק</a>
@@ -2514,6 +2514,14 @@ function onKey(code) {
   if (code === 'Enter' || code === 'Space') { const el = f[focusIdx]; if (grid && focusIdx < 8) startPlay(); else el.click(); }
 }
 $('bStart').onclick = () => { initAudio(); openPick(); };
+// Quick start as Hulkbuster, so his leg thrusters are one click away (also via ?hero=hulk).
+const HULK_I = CHARS.findIndex(c => c.id === 'hulk');
+$('bHulk').onclick = () => {
+  initAudio(); pickSel = HULK_I; startPlay();
+  buddySay(touchMode ? '🚀 החזיקו את כפתור ״קפיצה״ כדי לטוס ולראות את מדחפי הרגליים של הלק באסטר!'
+    : '🚀 החזיקו קפיצה (רווח / A) כדי לטוס ולראות את מדחפי הרגליים של הלק באסטר!', 7);
+};
+if (new URLSearchParams(location.search).get('hero') === 'hulk') $('menuRow').prepend($('bHulk'));
 $('bGo').onclick = startPlay;
 $('bResume').onclick = () => show('play');
 $('bPick2').onclick = openPick;
