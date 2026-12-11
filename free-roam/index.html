@@ -3039,8 +3039,7 @@ function buddySay(t, dur = 2.5) { BUD.say = t; BUD.sayT = dur; }
 const FOLLOWERS = [
   // Big Patrick on the other side from the main buddy (unless he is the player or the main buddy).
   { id: 'patrick', build: () => buildPatrick(), height: 2.05, grows: true, side: -1, back: 0.6, skip: () => P.c.id === 'patrick' || BUD.kind === 'patrick' },
-  // Regular-size SpongeBob and Mr. Krabs walk a little behind.
-  { id: 'smallSponge', build: () => buildSponge(), height: 2.0, grows: true, side: -0.8, back: 3.4, skip: () => P.c.id === 'sponge' },
+  // Mr. Krabs walks a little behind.
   { id: 'krabs', build: () => buildKrabs(), height: 2.3, side: 0.9, back: 3.6, skip: () => P.c.id === 'krabs' },
   // A huge friendly Green Giant strolls beside the player, off to the side so he never blocks the camera.
   { id: 'bigGiant', build: () => buildGreenGiant(), height: 24, ground: true, side: 9, back: 1.5, skip: () => P.c.id === 'greenGiant' },
