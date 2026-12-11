@@ -675,6 +675,42 @@ function buildRoboHeart() {
   m.heartLight = heart;
   return m;
 }
+// Blobby: an original, friendly purple jelly hero with big round eyes.
+function buildBlobby() {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
+  const jelly = mat('#6a35b8', false, { shininess: 150, specular: 0xffffff, emissive: 0x24104a });
+  const belly = mat('#b78cff', false, { shininess: 140, specular: 0xffffff, emissive: 0x2a1450 });
+  const white = mat('#ffffff', false, { shininess: 120 }), dark = mat('#1d1430');
+  const shell = new THREE.Group(); shell.position.y = 1.05; body.add(shell);
+  mesh(GEO.sph, jelly, shell, 0, 0, 0, 1.5, 1.7, 1.25);
+  mesh(GEO.sph, jelly, shell, 0, 0.75, -0.05, 1.05, 0.8, 0.95);
+  mesh(GEO.sph, belly, shell, 0, -0.18, 0.42, 0.8, 0.85, 0.5);
+  const star = mesh(GEO.cyl, mat('#ffe066', false, { emissive: 0x6a5200 }), shell, 0, -0.12, 0.68, 0.28, 0.05, 0.28);
+  star.rotation.x = PI / 2;
+  // shiny highlight
+  mesh(GEO.sph, mat('#e6d6ff', false, { emissive: 0x6c4aa0 }), shell, -0.38, 0.62, 0.42, 0.22, 0.14, 0.1);
+  const eyePivots = [];
+  for (const side of [-1, 1]) {
+    const eye = new THREE.Group(); eye.position.set(side * 0.27, 0.42, 0.5); shell.add(eye);
+    mesh(GEO.sph, white, eye, 0, 0, 0, 0.42, 0.5, 0.2);
+    mesh(GEO.sph, dark, eye, side * -0.02, -0.04, 0.08, 0.2, 0.26, 0.1);
+    mesh(GEO.sph, white, eye, side * -0.06, 0.06, 0.13, 0.07, 0.07, 0.04);
+    eyePivots.push(eye);
+  }
+  const smile = mesh(new THREE.TorusGeometry(0.18, 0.035, 6, 16, PI), dark, shell, 0, 0.1, 0.6);
+  smile.rotation.z = PI;
+  const legs = [], arms = [];
+  for (const side of [-1, 1]) {
+    const leg = new THREE.Group(); leg.position.set(side * 0.33, 0.42, 0); body.add(leg);
+    mesh(GEO.sph, jelly, leg, 0, -0.22, 0.05, 0.5, 0.42, 0.62);
+    legs.push(leg);
+    const arm = new THREE.Group(); arm.position.set(side * 0.72, 1.25, 0); body.add(arm);
+    mesh(GEO.sph, jelly, arm, side * 0.06, -0.22, 0, 0.36, 0.55, 0.36);
+    mesh(GEO.sph, belly, arm, side * 0.08, -0.5, 0.02, 0.3, 0.3, 0.3);
+    arms.push(arm);
+  }
+  return { root, body, legs, arms, eyePivots, blobShell: shell, motion: 'sponge', h: 2.3, r: 0.6 };
+}
 function buildSponge() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const legs = [], arms = [], eyePivots = [];
@@ -1009,6 +1045,7 @@ const CHARS = [
   { id: 'hulk', name: 'הלק באסטר', speed: 8, jump: 12.5, strong: true, fly: true, flyHigh: true, pow: '🚀 טס הכי גבוה • 💪 חזק', build: buildHulkbuster },
   { id: 'mk34', name: 'מארק 34', speed: 8.5, jump: 13, fly: true, strong: true, pow: '✈️ טס בלי הגבלה • 💪 חזק', build: iron({ motion: 'worker', armScale: [1, 1.7], legs: '#a8141c', feet: '#a8b0b8', hips: '#a8b0b8', torso: '#a8141c', arms: '#a8b0b8', hands: '#c3c9cf', headColor: '#a8141c', gold: '#b8c0c8' }) },
   { id: 'mk43', name: 'מארק 43', speed: 9.5, jump: 13.5, fly: true, flyFast: true, pow: '✈️ טס הכי מהר בלי הגבלה', build: iron({ motion: 'agile', legs: '#b0101a', feet: '#f0c040', hips: '#f0c040', torso: '#b0101a', arms: '#f0c040', hands: '#b0101a', headColor: '#b0101a', gold: '#f0c040' }) },
+  { id: 'blobby', name: 'בלובי', speed: 8.5, jump: 13.5, growX: true, pow: '💜 ג׳לי קופצני • פעולה = לגדול', build: buildBlobby },
   { id: 'roboHeart', name: 'רובו-לב', speed: 9, jump: 13, fly: true, heartPulse: true, pow: '✈️ טס • 💗 פעולה = דופק לב משמח', build: buildRoboHeart },
   { id: 'patrick', name: 'פטריק', speed: 8, jump: 12.5, strong: true, growX: true, pow: '💪 חזק — מזיז בלוקים כסופים', build: buildPatrick },
   { id: 'greenGiant', name: 'הענק הירוק', speed: 8, jump: 13, strong: true, growX: true, pow: '🟢 פעולה = לגדול • 💪 חזק', build: buildGreenGiant },
@@ -1334,9 +1371,18 @@ function house(x, z, w, d, h, wall, roof) {
   for (const sx of [-1, 1]) mesh(GEO.box, mat('#9fd8ff'), world, x + sx * w / 3.2, h * 0.62, z + d / 2 + 0.02, 1.2, 1.2, 0.06);
   brick(x, h, z, w + 0.6, 0.6, d + 0.6, roof);
 }
-function cloud(x, y, z) {
+const CLOUD_MAT = new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#dfe9f5', emissiveIntensity: 0.35 });
+function cloud(x, y, z, size = 1) {
   const g = new THREE.Group(); g.position.set(x, y, z); world.add(g);
-  for (let i = 0; i < 5; i++) mesh(GEO.box, mat('#ffffff'), g, rand(-4, 4), rand(-0.6, 0.6), rand(-2, 2), rand(3, 6), rand(1.5, 2.5), rand(2.5, 4)).castShadow = false;
+  const puffs = 5 + Math.floor(Math.random() * 4);
+  for (let i = 0; i < puffs; i++) {
+    const r = rand(2.2, 4.2) * size;
+    const puff = mesh(GEO.sph, CLOUD_MAT, g, rand(-5, 5) * size, rand(-0.4, 1.2) * size, rand(-2.5, 2.5) * size, r * 2, r * 1.5, r * 1.7);
+    puff.castShadow = false;
+  }
+  // a flat bottom makes the cloud look soft and cartoony
+  mesh(GEO.cyl, CLOUD_MAT, g, 0, -0.9 * size, 0, 11 * size, 1.2 * size, 6 * size).castShadow = false;
+  g.userData.speed = rand(1, 2.5);
   return g;
 }
 const clouds = [];
@@ -2222,6 +2268,8 @@ function buildWorld() {
    [20, 32, 90], [-20, 28, -80], [45, 20, 30], [-45, 26, -40], [0, 50, -100]].forEach((p, i) => addSetItem('balloon', 'bal' + i, ...p));
   [[-50, -100], [-65, -80], [-85, -95], [-105, -70], [-58, -40], [-95, -5], [-110, 30], [-70, 45], [-50, 60], [-80, 85], [-100, 105], [-62, 108]].forEach((p, i) => addSetItem('shell', 'shell' + i, p[0], 0, p[1]));
   for (let i = 0; i < 6; i++) clouds.push(cloud(sr(-100, 100), sr(35, 50), sr(-100, 100)));
+  // Many more clouds at different heights, so even the giants can reach into the sky.
+  for (let i = 0; i < 34; i++) clouds.push(cloud(sr(-220, 220), sr(30, 120), sr(-220, 220), sr(0.8, 2.2)));
   buildHarbor();
   buildPlaygrounds();
   // world stud instances
@@ -3337,6 +3385,9 @@ const canPushHeavy = () => P.c.strong || isHulkbuster();
 const GROW_SETS = {
   hulk: { sizes: [1.5, 3, 8, 16, 30], names: ['הלק באסטר', 'הלק באסטר גדול', 'הלק באסטר ענק', 'הלק באסטר בגודל בניין', 'סופר הלק באסטר'], superLast: true },
   small: { sizes: [1, 1.35, 1.75] },
+  // Blobby wobbles bigger and bigger.
+  blobby: { sizes: [1, 2, 4, 8, 14], names: ['בלובי', 'בלובי גדול', 'בלובי ענק', 'בלובי ענק מאוד', 'מגה בלובי'],
+    superLabel: '💜 מגה בלובי', superToast: '💜 מגה בלובי! 💜', aura: '#c58cff' },
   // Hulk keeps growing until he is as big as the city.
   greenHulk: { sizes: [1, 2, 4, 8, 16, 28], names: ['האלק', 'האלק גדול', 'האלק ענק', 'האלק ענק מאוד', 'האלק בגודל בניין', 'סופר האלק'],
     superLabel: '💚 סופר האלק', superToast: '💚 סופר האלק! גדול כמו העיר! 💚', aura: '#8dff6a' },
@@ -3447,7 +3498,7 @@ function shedWave(count) {
   P.m.root.traverseVisible(o => { if (o.isMesh && o.userData.suitPanel) panels.push(o); });
   const center = new THREE.Vector3(P.pos.x, P.pos.y + P.h * 0.5, P.pos.z);
   const big = Math.sqrt(growSize());
-  const flakeColors = P.c.id === 'greenHulk' ? ['#7cd957', '#b8f982', '#e8ffd4'] : P.c.growX ? ['#b6ff7a', '#fff4c2', '#a2efff'] : ['#a2efff', '#fff0ab', '#ffffff'];
+  const flakeColors = P.c.id === 'blobby' ? ['#7b3fbf', '#c58cff', '#ffffff'] : P.c.id === 'greenHulk' ? ['#7cd957', '#b8f982', '#e8ffd4'] : P.c.growX ? ['#b6ff7a', '#fff4c2', '#a2efff'] : ['#a2efff', '#fff0ab', '#ffffff'];
   for (let i = 0; i < count; i++) {
     let m;
     if (panels.length >= 6) {
@@ -3489,6 +3540,7 @@ function updateShed(dt) {
 }
 function updateGrow(dt) {
   updateShed(dt);
+  if (P.m.blobShell) { const w = Math.sin(time * 6) * 0.045; P.m.blobShell.scale.set(1 + w, 1 - w, 1 + w); }
   const g = P.growAnim;
   if (g) {
     const shrinking = g.to < g.from;
@@ -4271,7 +4323,12 @@ function updateWorld(dt) {
     const f = fx[i]; f.life -= dt; f.vel.y -= 20 * dt; f.m.position.addScaledVector(f.vel, dt); f.m.rotation.x += f.spin * dt; f.m.rotation.y += f.spin * dt;
     if (f.life <= 0) { world.remove(f.m); fx.splice(i, 1); }
   }
-  for (const c of clouds) { c.position.x += dt * 1.5; if (c.position.x > 130) c.position.x = -130; }
+  for (const c of clouds) {
+    c.position.x += dt * (c.userData.speed || 1.5);
+    // Clouds wrap around the player so the sky is never empty, even far out in the city.
+    if (c.position.x - P.pos.x > 220) c.position.x -= 440; else if (c.position.x - P.pos.x < -220) c.position.x += 440;
+    if (c.position.z - P.pos.z > 220) c.position.z -= 440; else if (c.position.z - P.pos.z < -220) c.position.z += 440;
+  }
   studComboT -= dt;
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').classList.remove('show'); }
 }

@@ -1,0 +1,57 @@
+.game-settings{font:600 14px/1.4 Arial,"Segoe UI",sans-serif}
+.game-settings summary{cursor:pointer;text-underline-offset:3px;padding:5px 0}
+.game-settings details[open] summary{margin-bottom:5px}
+.game-settings p{margin:7px 0!important;font-size:14px!important;text-align:start!important}
+.game-volume{display:grid;gap:8px;width:min(100%,270px);text-align:start;padding:9px 0 6px}
+.game-volume label{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.game-volume input{width:100%;margin:0;accent-color:#96d77b;cursor:pointer}
+.game-volume output{font-variant-numeric:tabular-nums}
+.gamepad-view{position:fixed;bottom:14px;left:14px;z-index:8;font:600 12px/1.3 Arial,"Segoe UI",sans-serif;
+  color:#eef8ef;background:#172f38f5;border:1px solid #b7d9d294;border-radius:13px;
+  padding:8px;max-width:calc(100vw - 28px);box-shadow:0 3px 12px #0004;user-select:none}
+.gamepad-view[hidden],.gamepad-view [hidden]{display:none!important}
+.gamepad-header{display:flex;justify-content:space-between;gap:5px;align-items:center}
+.gamepad-view button{color:#eef8ef;background:transparent;border:1px solid #78919a;border-radius:7px;
+  padding:3px 7px;cursor:pointer;font:inherit;min-height:28px}
+.gamepad-view button:hover,.gamepad-view button:focus-visible{background:#3c5b62;outline:1px solid #eaffbc;outline-offset:1px}
+.gamepad-layout{width:162px;height:101px;position:relative;direction:ltr;margin:5px auto 0}
+.gamepad-shell{position:absolute;inset:15px 6px 17px;border-radius:29px 29px 38px 38px;
+  border:1px solid #73878d;background:linear-gradient(#4a656b,#303f46);box-shadow:inset 0 1px #b6c8c666}
+.gamepad-grip{position:absolute;top:25px;width:38px;height:73px;border-radius:18px 17px 26px 24px;
+  border:1px solid #718187;background:linear-gradient(#3b5158,#262f35)}
+.gamepad-grip.left{left:5px;transform:rotate(17deg)}
+.gamepad-grip.right{right:5px;transform:rotate(-17deg)}
+.gamepad-cross{position:absolute;left:40px;top:51px;width:34px;height:34px;border-radius:50%;
+  background:#1a292f;border:1px solid #789499}
+.gamepad-input{position:absolute;display:grid;place-items:center;width:15px;height:15px;font:600 8px Arial,sans-serif;
+  border-radius:50%;border:1px solid #849ca3;color:#f1fbef;background:#23353e;transform:translate(-50%,-50%);
+  overflow:hidden;isolation:isolate}
+.gamepad-input::after{content:"";position:absolute;inset:0;background:var(--light,#bce881);transform:scaleY(var(--hold,0));
+  transform-origin:bottom;z-index:-1}
+.gamepad-input.is-active,.gamepad-input.is-pressed{border-color:#d6ffa2;color:#102620}
+.gamepad-input.is-pressed{background:var(--light,#a7df74)}
+.gamepad-input.face{width:17px;height:17px;font-weight:800;color:var(--light);border-color:#93a5a997}
+.gamepad-input.face.is-active,.gamepad-input.face.is-pressed{color:#12222b}
+.gamepad-input[data-pad-index="0"]{--light:#a3ea74}
+.gamepad-input[data-pad-index="1"]{--light:#ff8985}
+.gamepad-input[data-pad-index="2"]{--light:#88cffb}
+.gamepad-input[data-pad-index="3"]{--light:#ffdf78}
+.gamepad-input.menu{width:13px;height:11px;border-radius:4px;font-size:8px}
+.gamepad-input.guide{width:17px;height:17px;background:#dce6db;color:#21383e;font-size:13px}
+.gamepad-input.guide.is-pressed{background:#b9f18e}
+.gamepad-input.dpad{width:12px;height:12px;border-radius:3px;border-color:#60757a}
+.gamepad-input.stick{box-shadow:inset 0 1px 3px #0008}
+.gamepad-input.shoulder{width:26px;height:11px;border-radius:5px;font-size:7px}
+.gamepad-input.stick{width:23px;height:23px;background:#182b32;overflow:visible}
+.gamepad-input.stick i{position:absolute;border-radius:50%;width:9px;height:9px;background:#a6bdc3;
+  transform:translate(var(--x,0),var(--y,0));pointer-events:none}
+.gamepad-input.stick i.is-moving,.gamepad-input.stick.is-active i{background:#e2ffa4}
+.gamepad-input.stick::after{display:none}
+.gamepad-legend{margin:7px 0 0;padding:7px 0 0;border-top:1px solid #607b83;min-width:169px;
+  max-width:235px;display:grid;gap:4px}
+.gamepad-legend div{display:grid;grid-template-columns:auto 1fr;gap:9px}
+.gamepad-legend dt,.gamepad-legend dd{margin:0}
+.gamepad-legend dt{color:#d4f199}
+.gamepad-legend dd{text-align:start}
+.gamepad-extra{margin:5px 0 0;text-align:start;color:#d8eceb;font:600 11px/1.4 Arial,sans-serif}
+.gamepad-view.is-minimized{padding:4px}
