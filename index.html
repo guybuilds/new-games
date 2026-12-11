@@ -40,6 +40,16 @@
   .hulk span.sub{display:block;margin-top:6px;font-size:clamp(14px,1.5vw,19px);color:#e6ecff}
   .hulk .arrow{margin-inline-start:auto;flex:none;color:var(--ink);background:#ffd23f}
   @keyframes lift{50%{transform:translateY(-8px)}}
+  .star{position:relative;display:block;margin-bottom:26px;border-radius:26px;overflow:hidden;text-decoration:none;color:#fff;
+    border:3px solid var(--ink);box-shadow:0 7px 0 var(--ink);transition:transform .18s,box-shadow .18s;background:#2b6fb8}
+  .star:hover,.star:focus-visible{transform:translateY(-5px);box-shadow:0 12px 0 var(--ink);outline:3px solid #d65b24;outline-offset:4px}
+  .star img{display:block;width:100%;height:auto;aspect-ratio:21/9;object-fit:cover}
+  .star .over{position:absolute;inset:auto 0 0 0;padding:clamp(18px,3vw,34px);background:linear-gradient(transparent,rgba(10,25,45,.88) 45%)}
+  .star .new{display:inline-block;margin-bottom:10px;padding:5px 14px;border-radius:999px;background:#ffd23f;color:var(--ink);font-weight:800;font-size:clamp(15px,1.6vw,20px);border:2px solid var(--ink)}
+  .star b{display:block;font-size:clamp(32px,5.4vw,70px);letter-spacing:-.04em;line-height:1}
+  .star .sub{display:block;margin-top:9px;max-width:760px;font-size:clamp(15px,1.7vw,21px);color:#e8f1ff}
+  .star .play{display:inline-block;margin-top:16px;padding:12px 26px;border-radius:16px;background:#bdf18e;color:var(--ink);font-weight:800;font-size:clamp(18px,2vw,26px);border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+  @media(max-width:670px){.star img{aspect-ratio:4/3}.star .sub{display:none}}
   @media(max-width:670px){.masthead{align-items:start;flex-direction:column;gap:10px}.games{grid-template-columns:1fr;gap:19px}.game img,.bigemoji{aspect-ratio:16/8.5}}
   @media(prefers-reduced-motion:reduce){.game,.hulk{transition:none}.hulk .icon{animation:none}}
 </style>
@@ -50,6 +60,15 @@
     <h1>המשחקים של גיא</h1>
     <p>בחרו משחק</p>
   </header>
+  <a class="star" href="./free-roam/index.html">
+    <img src="./free-roam/cover.webp" alt="" width="880" height="550">
+    <span class="over">
+      <span class="new">✨ חדש!</span>
+      <b>🌆 טיול חופשי — עולם פתוח</b>
+      <span class="sub">עיר בלי סוף, גיבורים שגדלים עד העננים, טרמפולינות, כיכרות לבנים, כדורים פורחים וחברים שהולכים איתכם לכל מקום.</span>
+      <span class="play">לשחק עכשיו ←</span>
+    </span>
+  </a>
   <a class="hulk" href="./red-giant/index.html?hero=hulk">
     <span class="icon" aria-hidden="true">🚀</span>
     <span><b>לשחק עם הלק באסטר</b><span class="sub">ישר לעולם הענק האדום בתור הלק באסטר. החזיקו קפיצה כדי לטוס ולראות את המדחפים!</span></span>
@@ -61,13 +80,6 @@
       <div class="cardtext">
         <h2>🧱 עולם הענק האדום</h2><span class="arrow" aria-hidden="true">←</span>
         <p>חפשו אוצרות עם בובספוג, בקרו במזללה וגלו את רובע הבועות.</p>
-      </div>
-    </a>
-    <a class="game featured" href="./free-roam/index.html">
-      <span class="cover"><img src="./free-roam/cover.webp" alt="" width="880" height="550"><span class="emoji" aria-hidden="true">🌆</span></span>
-      <div class="cardtext">
-        <h2>🌆 טיול חופשי — עולם פתוח</h2><span class="arrow" aria-hidden="true">←</span>
-        <p>שוטטו בעיר בלי סוף, גדלו עד לעננים, קפצו על טרמפולינות ובקרו בכיכרות לבנים — עם בלובי, רובו־לב, הענק הירוק ועוד חברים.</p>
       </div>
     </a>
     <a class="game classic" href="./red-giant-party/index.html">
