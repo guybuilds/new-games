@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f3e5">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎮</text></svg>">
+<link rel="icon" href="data:,">
 <title>המשחקים של גיא</title>
 <style>
   *{box-sizing:border-box}
@@ -14,44 +14,25 @@
   .masthead{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:27px;border-bottom:2px solid var(--ink);padding-bottom:20px}
   h1{margin:0;font-size:clamp(48px,8vw,104px);letter-spacing:-.065em;line-height:.93}
   .masthead p{margin:0 0 3px;font-size:clamp(14px,1.7vw,21px);font-weight:700;white-space:nowrap}
-  .games{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
   .game{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:22px;text-decoration:none;color:inherit;
     background:#fffdf4;border:2px solid var(--ink);box-shadow:0 5px 0 var(--ink);transition:transform .18s,box-shadow .18s}
   .game:hover,.game:focus-visible{transform:translateY(-4px);box-shadow:0 9px 0 var(--ink);outline:3px solid #d65b24;outline-offset:4px}
   .game img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#72c0c5}
   .cardtext{padding:20px 21px 19px;flex:1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 14px}
-  .cardtext h2{font-size:clamp(25px,3vw,42px);margin:0;letter-spacing:-.047em;line-height:1.05}
+  .cardtext h2{font-size:clamp(25px,2.8vw,37px);margin:0;letter-spacing:-.047em;line-height:1.05}
   .cardtext p{grid-row:2;margin:0;line-height:1.45;font-size:clamp(14px,1.4vw,18px);color:#40564b}
   .arrow{grid-row:span 2;display:grid;place-items:center;border-radius:50%;width:49px;height:49px;background:#bdf18e;
     border:1.5px solid var(--ink);font-size:29px;font-weight:bold}
+  .spotlight{margin-bottom:24px;background:#182e29;color:#fffdf4}
+  .spotlight p{color:#d1e7db}
+  .spotlight small{display:block;color:#bdf18e;font-size:16px;margin-bottom:10px;letter-spacing:0}
+  @media(min-width:671px){.spotlight{display:grid;grid-template-columns:44% 1fr;align-items:center}.spotlight img{height:100%;min-height:215px}.spotlight .cardtext{padding:clamp(18px,3vw,38px)}}
   .runner .arrow{background:#ffa36e}
-  .classic .arrow{background:#ffd23f}
-  .cover{position:relative;display:block}
-  .emoji{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:74px;height:74px;border-radius:20px;
-    background:#fffdf4;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink);font-size:46px;line-height:1}
-  .bigemoji{display:grid;place-items:center;aspect-ratio:16/10;background:linear-gradient(135deg,#ffe7a8,#ff9a76);font-size:clamp(90px,14vw,150px)}
-  .featured{grid-column:1/-1}
-  .featured img{aspect-ratio:21/9}
-  .hulk{display:flex;align-items:center;gap:20px;margin-bottom:22px;padding:18px 24px;border-radius:22px;text-decoration:none;color:#fff;
-    background:linear-gradient(135deg,#1e88e5,#6a3fd0);border:2px solid var(--ink);box-shadow:0 5px 0 var(--ink);transition:transform .18s,box-shadow .18s}
-  .hulk:hover,.hulk:focus-visible{transform:translateY(-4px);box-shadow:0 9px 0 var(--ink);outline:3px solid #d65b24;outline-offset:4px}
-  .hulk .icon{font-size:clamp(54px,8vw,84px);line-height:1;animation:lift 1.6s ease-in-out infinite}
-  .hulk b{display:block;font-size:clamp(24px,3.4vw,44px);letter-spacing:-.03em;line-height:1.1}
-  .hulk span.sub{display:block;margin-top:6px;font-size:clamp(14px,1.5vw,19px);color:#e6ecff}
-  .hulk .arrow{margin-inline-start:auto;flex:none;color:var(--ink);background:#ffd23f}
-  @keyframes lift{50%{transform:translateY(-8px)}}
-  .star{position:relative;display:block;margin-bottom:26px;border-radius:26px;overflow:hidden;text-decoration:none;color:#fff;
-    border:3px solid var(--ink);box-shadow:0 7px 0 var(--ink);transition:transform .18s,box-shadow .18s;background:#2b6fb8}
-  .star:hover,.star:focus-visible{transform:translateY(-5px);box-shadow:0 12px 0 var(--ink);outline:3px solid #d65b24;outline-offset:4px}
-  .star img{display:block;width:100%;height:auto;aspect-ratio:21/9;object-fit:cover}
-  .star .over{position:absolute;inset:auto 0 0 0;padding:clamp(18px,3vw,34px);background:linear-gradient(transparent,rgba(10,25,45,.88) 45%)}
-  .star .new{display:inline-block;margin-bottom:10px;padding:5px 14px;border-radius:999px;background:#ffd23f;color:var(--ink);font-weight:800;font-size:clamp(15px,1.6vw,20px);border:2px solid var(--ink)}
-  .star b{display:block;font-size:clamp(32px,5.4vw,70px);letter-spacing:-.04em;line-height:1}
-  .star .sub{display:block;margin-top:9px;max-width:760px;font-size:clamp(15px,1.7vw,21px);color:#e8f1ff}
-  .star .play{display:inline-block;margin-top:16px;padding:12px 26px;border-radius:16px;background:#bdf18e;color:var(--ink);font-weight:800;font-size:clamp(18px,2vw,26px);border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
-  @media(max-width:670px){.star img{aspect-ratio:4/3}.star .sub{display:none}}
-  @media(max-width:670px){.masthead{align-items:start;flex-direction:column;gap:10px}.games{grid-template-columns:1fr;gap:19px}.game img,.bigemoji{aspect-ratio:16/8.5}}
-  @media(prefers-reduced-motion:reduce){.game,.hulk{transition:none}.hulk .icon{animation:none}}
+  .explore .arrow{background:#a4e8da}
+  @media (min-width:671px) and (max-width:940px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:670px){.masthead{align-items:start;flex-direction:column;gap:10px}.games{grid-template-columns:1fr;gap:19px}.game img{aspect-ratio:16/8.5}}
+  @media(prefers-reduced-motion:reduce){.game{transition:none}}
 </style>
 </head>
 <body>
@@ -60,28 +41,33 @@
     <h1>המשחקים של גיא</h1>
     <p>בחרו משחק</p>
   </header>
-  <a class="star" href="./free-roam/index.html">
+  <a class="game spotlight" href="./free-roam/index.html">
     <img src="./free-roam/cover.webp" alt="" width="880" height="550">
-    <span class="over">
-      <span class="new">✨ חדש!</span>
-      <b>🌆 טיול חופשי — עולם פתוח</b>
-      <span class="sub">עיר בלי סוף, גיבורים שגדלים עד העננים, טרמפולינות, כיכרות לבנים, כדורים פורחים וחברים שהולכים איתכם לכל מקום.</span>
-      <span class="play">לשחק עכשיו ←</span>
-    </span>
+    <div class="cardtext">
+      <h2><small>חדש מגיא</small>טיול חופשי בעיר</h2><span class="arrow" aria-hidden="true">←</span>
+      <p>רוצו עם סוניק אל הזריחה והפכו לסופר סוניק ולהיפר סוניק! בחרו בפטריק, בבובספוג, בהלק באסטר או בוונום וגדלו בחמישה שלבים עד שתהיו גבוהים מגורדי השחקים!</p>
+    </div>
   </a>
   <div class="games">
-    <a class="game featured" href="./red-giant/index.html">
-      <span class="bigemoji" aria-hidden="true">🧱</span>
+    <a class="game" href="./red-giant/index.html">
+      <img src="./red-giant/cover.webp" alt="" width="880" height="550">
       <div class="cardtext">
-        <h2>🧱 עולם הענק האדום</h2><span class="arrow" aria-hidden="true">←</span>
-        <p>משחק הלבנים התלת־ממדי של הענק האדום: חוקרים, אוספים ובונים.</p>
+        <h2>עולם הענק האדום</h2><span class="arrow" aria-hidden="true">←</span>
+        <p>חפשו אוצרות עם בובספוג, בקרו במזללה וגלו את רובע הבועות.</p>
       </div>
     </a>
-    <a class="game classic" href="./red-giant/classic.html">
-      <span class="bigemoji" aria-hidden="true">🕹️</span>
+    <a class="game explore" href="./red-giant/?mode=explore">
+      <img src="./red-giant/explore-cover.webp" alt="" width="880" height="550">
       <div class="cardtext">
-        <h2>🕹️ הענק האדום — קלאסי</h2><span class="arrow" aria-hidden="true">←</span>
-        <p>הגרסה הראשונה של הענק האדום: משחק דו־ממדי עם שמונה גיבורים.</p>
+        <h2>טיול חופשי באי</h2><span class="arrow" aria-hidden="true">←</span>
+        <p>גלו את מגדל סטארק ומגדל הנוקמים, והמשיכו לרחובות שנוצרים ככל שמתרחקים מהאי.</p>
+      </div>
+    </a>
+    <a class="game runner" href="./wind-run/index.html">
+      <img src="./wind-run/cover.webp" alt="" width="880" height="550">
+      <div class="cardtext">
+        <h2>מרוץ הרוח</h2><span class="arrow" aria-hidden="true">←</span>
+        <p>רוצו עם ניצוץ הקיפוד בין גבעות ירוקות ומפלים כחולים, אספו גבישים והפעילו את צורת הזהב.</p>
       </div>
     </a>
   </div>

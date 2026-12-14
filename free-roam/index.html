@@ -43,6 +43,8 @@
   #toast{position:absolute;left:50%;top:34%;transform:translateX(-50%);font-size:30px;font-weight:900;color:var(--gold);
     text-shadow:0 3px 0 #000,0 0 18px #000a;opacity:0;transition:opacity .3s;text-align:center;white-space:nowrap}
   #toast.show{opacity:1}
+  #toast.giant-size{top:16%;font-size:clamp(17px,3vw,26px)}
+  @media(max-width:510px) and (orientation:portrait){#toast.giant-size{left:calc(50% + 52px);max-width:calc(100% - 130px)}}
   #prog{position:absolute;left:50%;bottom:160px;transform:translateX(-50%);width:160px;height:14px;background:#0008;border-radius:8px;
     border:2px solid #fff;overflow:hidden;opacity:0}
   #prog.show{opacity:1}
@@ -162,6 +164,55 @@
     #tJump{right:18px;bottom:46px;width:58px;height:58px}#tAct{right:86px;bottom:46px;width:53px;height:53px}
     #tNext{right:149px;bottom:46px;width:53px;height:53px}#joy{bottom:14px;width:108px;height:108px}#knob{left:24px;top:24px}
   }
+  #touch #tAct.charged{background:#094b77;color:#fff;border-color:#82ffff;box-shadow:0 0 14px #31e8ff99}
+  @media(pointer:coarse){
+    .free-explore{--l:max(10px,env(safe-area-inset-left));--r:max(10px,env(safe-area-inset-right));--b:max(10px,env(safe-area-inset-bottom));--t:max(10px,env(safe-area-inset-top))}
+    .free-explore .ov{touch-action:pan-y;overscroll-behavior:contain;padding:var(--t) var(--r) var(--b) var(--l)}
+    .free-explore #grid{width:min(680px,100%);grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+    .free-explore .card{min-width:0;padding:4px}
+    .free-explore .card small{display:none}
+    .free-explore .card img{height:clamp(53px,11dvh,105px)}
+    .free-explore .card b{font-size:13px;overflow-wrap:anywhere}
+    .free-explore #mini{width:76px;height:76px;top:var(--t);left:var(--l)}
+    .free-explore #topBtns{left:var(--l);top:calc(var(--t) + 86px);gap:5px}
+    .free-explore #topBtns button{padding:5px;font-size:13px;min-height:40px}
+    .free-explore #charBox{bottom:var(--b);right:var(--r);max-width:54vw;box-sizing:border-box;min-height:39px}
+    .free-explore #charPow{font-size:11px}
+    .free-explore #bGrow,.free-explore #bArmor{width:max-content;max-width:48vw;min-height:44px;font-size:14px}
+    .free-explore #bGrow{bottom:202px}
+    .free-explore #bArmor{bottom:153px}
+    .free-explore #joy{bottom:var(--b);left:var(--l);width:106px;height:106px;background:#1c305888}
+    .free-explore #knob{width:46px;height:46px;left:30px;top:30px}
+    .free-explore .tb{background:#172847bf;border:2px solid #ffffffb8;box-sizing:border-box;font-size:14px}
+    .free-explore .tb.on{background:#207381}
+    .free-explore #tJump{bottom:calc(var(--b) + 55px);right:var(--r);width:66px;height:66px}
+    .free-explore #tAct{bottom:calc(var(--b) + 55px);right:calc(var(--r) + 73px);width:58px;height:58px}
+    .free-explore #tNext{bottom:calc(var(--b) + 131px);right:var(--r);width:53px;height:53px;font-size:12px}
+    .free-explore #bArmor:not(.hidden){right:60px;max-width:40vw}
+    .free-explore #hint{font-size:14px;bottom:calc(var(--b) + 154px);max-width:48vw;white-space:normal;text-align:center;padding:6px}
+    .free-explore .bub2.room-docked{top:var(--t)!important;right:var(--r);max-width:56vw;font-size:13px}
+  }
+  @media(pointer:coarse) and (orientation:landscape) and (max-height:520px){
+    .free-explore #mini{width:60px;height:60px}
+    .free-explore #topBtns{top:var(--t);left:calc(var(--l) + 70px);flex-direction:row}
+    .free-explore #charBox{max-width:34vw;min-height:28px}
+    .free-explore #charPow{display:none}
+    .free-explore #tJump,.free-explore #tAct,.free-explore #tNext{bottom:calc(var(--b) + 34px)}
+    .free-explore #tNext{right:calc(var(--r) + 139px)}
+    .free-explore #bGrow{bottom:112px}
+    .free-explore #bArmor:not(.hidden){right:0;bottom:161px}
+    .free-explore #toast,.free-explore #toast.giant-size{top:19%;font-size:16px}
+    .free-explore .bub2.room-docked{max-width:31vw;padding:6px;font-size:12px}
+    .free-explore #hint{bottom:var(--b);max-width:31vw}
+  }
+  #touch #tChest{right:130px;bottom:142px;width:68px;height:68px;line-height:1.1;font-size:13px;color:white;background:#653116ed;border:2px solid #ffc763;touch-action:none}
+  #touch #tChest.on{background:#bd5011;box-shadow:0 0 16px #ffbc49}
+  @media(pointer:coarse){
+    #touch #tChest{right:calc(var(--r) + 73px);bottom:calc(var(--b) + 124px);width:58px;height:58px}
+  }
+  @media(pointer:coarse) and (orientation:landscape) and (max-height:520px){
+    #touch #tChest{right:calc(var(--r) + 202px);bottom:calc(var(--b) + 34px)}
+  }
 </style>
 <link rel="stylesheet" href="game-tools.css">
 </head>
@@ -181,7 +232,7 @@
     <div class="pill" id="pGlass" title="זכוכית ים">💎 <bdi dir="ltr"><b id="glassN">0</b>/18</bdi></div>
   </div>
   <div id="charBox"><div id="charName"></div><div id="charPow"></div><button id="bArmor" class="hidden" type="button">להרכיב איירון מן</button><button id="bGrow" class="hidden" type="button">⬆️ לגדול</button><div id="fuelWrap"><div id="fuel"></div></div></div>
-  <canvas id="mini" width="150" height="150" aria-label="מפת האי"></canvas>
+  <canvas id="mini" width="150" height="150" aria-label="מפת העיר"></canvas>
   <div id="buddyHelp">
     <div id="buddyButtons">
       <button id="bGuide" aria-pressed="false" aria-keyshortcuts="H"></button>
@@ -192,7 +243,7 @@
       <div><strong id="guideTitle" role="status"></strong><small id="guideDetail"></small></div>
     </div>
   </div>
-  <div id="topBtns"><button id="bMap" class="hidden" aria-keyshortcuts="H">מפת האי</button><button id="bSwap">החלף דמות</button><button id="bPause">עצירה</button></div>
+  <div id="topBtns"><button id="bMap" class="hidden" aria-keyshortcuts="H">מפת העיר</button><button id="bSwap">החלף דמות</button><button id="bPause">עצירה</button></div>
   <div id="hint"></div>
   <div id="toast"></div>
   <div id="prog"><div id="progIn"></div></div>
@@ -211,6 +262,7 @@
   <div id="joy"><div id="knob"></div></div>
   <div class="tb" id="tJump">קפיצה</div>
   <div class="tb" id="tAct">פעולה</div>
+  <div class="tb hidden" id="tChest" aria-label="החזיקו וגררו כדי לכוון את לייזר החזה">לייזר<br>חזה</div>
   <div class="tb" id="tNext">דמות<br>הבאה</div>
 </div>
 
@@ -256,10 +308,10 @@
 </div>
 
 <div id="mapMenu" class="ov hidden" aria-labelledby="mapTitle">
-  <h2 id="mapTitle">מפת האי</h2>
+  <h2 id="mapTitle">מפת העיר</h2>
   <p id="mapNote">בחרו מקום כדי להגיע אליו, או חזרו לטיול.</p>
   <div class="explore-map-body">
-    <canvas id="exploreMap" width="300" height="300" role="img" aria-label="מפת האי עם מיקומכם והמקומות שאפשר לבקר בהם"></canvas>
+    <canvas id="exploreMap" width="300" height="300" role="img" aria-label="מפת העיר עם מיקומכם והמקומות שאפשר לבקר בהם"></canvas>
     <div id="explorePlaces"></div>
   </div>
   <div class="row"><button id="bMapBack" class="btn green focusable">חזרה לטיול</button></div>
@@ -297,8 +349,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#8fd3ff');
 scene.fog = new THREE.Fog('#8fd3ff', 90, 230);
 const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 500);
-scene.add(new THREE.HemisphereLight(0xffffff, 0x7a9a6a, 0.72));
-const sun = new THREE.DirectionalLight(0xffffff, 0.78);
+scene.add(new THREE.HemisphereLight(freeExplore?0xfff3f6:0xffffff, freeExplore?0x9380a2:0x7a9a6a, 0.77));
+const sun = new THREE.DirectionalLight(freeExplore?0xffd5a5:0xffffff, 0.81);
 sun.castShadow = true; sun.shadow.mapSize.setScalar(compactDisplay ? 1024 : 1536);
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 160 });
 sun.shadow.bias = -0.0006;
@@ -523,6 +575,9 @@ function buildHulkbuster(superSuit) {
   }
 
   const model = { root, body, legs, arms, elbows, head, motion: 'heavy', h: 3.675, r: 0.7875 };
+  model.reactorSocket=new THREE.Object3D();
+  model.reactorSocket.position.set(0,superSuit?2.54:2.56,0.98);
+  body.add(model.reactorSocket);
   addFlames(model, [[legs[0], 0, -1.49, 0.13], [legs[1], 0, -1.49, 0.13]], 1.72);
   return model;
 }
@@ -1000,17 +1055,106 @@ function buildDoom() {
   return m;
 }
 
+// Big figure based on the supplied LEGO reference. Share printed parts across
+// the portrait, character changes and new games.
+let venomParts;
+function makeVenomParts() {
+  const black = '#10131b';
+  const face = headTex(black,g=>{
+    for(const side of [-1,1]) {
+      g.save(); g.scale(side,1);
+      g.fillStyle='#fff';
+      g.fill(new Path2D('M 10 8 Q 18 -22 53 -44 L 45 -49 Q 87 -57 138 -109 L 127 -72 L 148 -83 Q 127 -34 107 -8 L 112 -5 Q 81 27 23 23 Z'));
+      g.restore();
+    }
+    g.fillStyle='#b00821';
+    g.fill(new Path2D('M -157 0 Q 0 81 157 0 Q 136 119 0 116 Q -136 119 -157 0'));
+    g.fillStyle='#06070a';
+    g.fill(new Path2D('M -144 16 Q 0 88 144 16 Q 123 99 0 103 Q -123 99 -144 16'));
+    g.fillStyle='#fff';
+    for(let i=-8;i<=8;i++){
+      const x=i*16, top=49-x*x/600, base=102-x*x/335;
+      const length=i%2?15:23;
+      g.beginPath(); g.moveTo(x-8,top); g.lineTo(x+8,top); g.lineTo(x*0.95,top+length); g.fill();
+      g.beginPath(); g.moveTo(x-8,base); g.lineTo(x+8,base); g.lineTo(x*0.96,base-length*0.71); g.fill();
+    }
+  });
+  // A tapered chest with the spider print wrapping around both flanks.
+  const rings = [[0.01,0.48],[0.09,0.63],[0.34,0.73],[0.68,1.04],[0.84,1.03],[0.96,0.74],[1,0.40]];
+  const chest = new THREE.LatheGeometry(rings.map(([y,r])=>new THREE.Vector2(r,1.18+1.7*y)),48);
+  chest.scale(1,1,0.63);
+  const uv = chest.attributes.uv;
+  for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*2+0.5,rings[i%rings.length][0]);
+  const print = canvasTex(1024,512,g=>{
+    g.fillStyle=black; g.fillRect(0,0,1024,512);
+    g.translate(512,0);
+    for(const s of [-1,1]){
+      g.save(); g.scale(s,1);
+      g.fillStyle='#fff';
+      for(const path of [
+        'M -1 88 L 30 58 L 25 91 L 60 130 L 40 209 L 61 274 L 46 389 L -1 434 Z',
+        'M 28 145 L 105 122 L 176 42 L 305 108 L 186 91 L 117 174 L 28 181 Z',
+        'M 27 192 L 129 176 L 200 123 L 331 181 L 205 167 L 142 213 L 25 227 Z',
+        'M 34 240 L 123 225 L 226 192 L 347 260 L 224 230 L 122 266 L 34 278 Z',
+        'M 26 284 L 115 288 L 216 252 L 348 336 L 214 293 L 131 331 L 26 320 Z'
+      ]) g.fill(new Path2D(path));
+      g.restore();
+    }
+  });
+  print.wrapS = THREE.RepeatWrapping;
+  const printed = map=>new THREE.MeshPhongMaterial({map,shininess:48,specular:0x343844});
+  return {face:printed(face),chest,print:printed(print),shell:mat(black,false,{shininess:48,specular:0x4d5360}),
+    grip:new THREE.TorusGeometry(0.29,0.136,8,24,PI*1.47),rim:new THREE.TorusGeometry(0.19,0.042,8,24)};
+}
+
+function buildVenom() {
+  const {face,chest,print,shell,grip,rim} = venomParts ||= makeVenomParts();
+  const root = new THREE.Group(), arms = [], legs = [], elbows = [];
+  function pivot(parent,x,y,z) {
+    const node = new THREE.Group();
+    node.position.set(x,y,z); parent.add(node); return node;
+  }
+  const body = pivot(root,0,0,0), head = pivot(body,0,3.14,0.23);
+  mesh(chest,print,body);
+  mesh(armorPlate,shell,body,0,1.21,0,1.42,0.45,0.94);
+  mesh(GEO.head,[face,shell,shell],head,0,0,0,1.96,1.7,1.96);
+  mesh(GEO.cyl,shell,head,0,0.39,0,0.96,0.09,0.96);
+  mesh(GEO.cyl,shell,head,0,0.49,0,0.45,0.14,0.45);
+  mesh(rim,shell,head,0,0.56,0).rotation.x=PI/2;
+  mesh(GEO.cyl,mat('#030405'),head,0,0.56,0,0.31,0.01,0.31);
+  for(const s of [-1,1]) {
+    const leg = pivot(body,s*0.4,1.17,0);
+    legs.push(leg);
+    mesh(armorPlate,shell,leg,0,-0.38,0,0.68,0.94,0.84);
+    mesh(GEO.cyl,shell,leg,0,-0.35,0,0.84,0.73,0.84).rotation.z=PI/2;
+    mesh(armorPlate,shell,leg,0,-0.84,0,0.64,0.51,0.78);
+    mesh(armorPlate,shell,leg,0,-0.985,0.14,0.75,0.37,1.16);
+    const arm = pivot(body,s*1.05,2.49,0);
+    const elbow = pivot(arm,s*0.23,-0.73,0);
+    arms.push(arm); elbows.push(elbow);
+    mesh(GEO.sph,shell,arm,s*0.07,-0.14,0,1.04,1.1,1.08);
+    mesh(armorPlate,shell,arm,s*0.11,-0.21,0,0.85,0.82,0.88).rotation.z=s*0.21;
+    mesh(GEO.cyl,shell,arm,s*0.19,-0.59,0,0.67,0.63,0.7).rotation.z=s*0.2;
+    mesh(GEO.sph,shell,elbow,0,-0.25,0.08,0.76,1.05,0.84);
+    mesh(GEO.cyl,shell,elbow,0,-0.61,0.18,0.58,0.28,0.58);
+    const hand = pivot(elbow,-s*0.06,-0.89,0.33);
+    hand.rotation.set(-0.45,-s*0.32,0);
+    mesh(grip,shell,hand,0,0,0,1,1,2.1).rotation.z=-PI*0.23;
+  }
+  return {root,body,head,arms,elbows,legs,motion:'venom',h:3.75,r:0.91};
+}
+
 let tonyFace;
 const CHARS = [
-  { id: 'sponge', name: 'בובספוג', speed: 9, jump: 13, dbl: true, float: true, growX: true, pow: '⏫ קפיצה כפולה • 🫧 ריחוף', build: buildSponge },
+  { id: 'sponge', name: 'בובספוג', speed: 9, jump: 13, dbl: true, float: true, growX: true, pow: '🫧 ריחוף וסופר מגה בובספוג', build: buildSponge },
   { id: 'krabs', name: 'מר קראב', speed: 8.5, jump: 12.5, magnet: 3.2, growX: true, pow: '🧲 מושך מטבעות מרחוק', build: buildKrabs },
   { id: 'tony', name: 'טוני סטארק', speed: 10.5, jump: 13, suit: true, pow: '⚡ פעולה מחליפה בין צורות השריון', build: () => minifig({ legs: '#34507f', feet: '#222', hips: '#2b2b2b', torso: '#1c1c1c', arms: '#1c1c1c', hands: '#f0c08a', headColor: '#f0c08a', face: tonyFace ||= FACES.tony(), motion: 'runner', hair: '#3b2412', reactor: true }) },
   { id: 'mk7', name: 'מארק 7', speed: 9, jump: 13, fly: true, pow: '✈️ טס בלי הגבלה', build: iron({ legs: '#c4161c', feet: '#e8b923', hips: '#e8b923', torso: '#c4161c', arms: '#c4161c', hands: '#e8b923', headColor: '#c4161c', gold: '#e8b923', pods: '#e8b923' }) },
-  { id: 'hulk', name: 'הלק באסטר', speed: 8, jump: 12.5, strong: true, fly: true, flyHigh: true, pow: '🚀 טס הכי גבוה • 💪 חזק', build: buildHulkbuster },
+  { id: 'hulk', name: 'הלק באסטר', speed: 8, jump: 12.5, strong: true, fly: true, flyHigh: true, pow: '🚀 טיסה ומגה סופר הלק באסטר', build: buildHulkbuster },
   { id: 'mk34', name: 'מארק 34', speed: 8.5, jump: 13, fly: true, strong: true, pow: '✈️ טס בלי הגבלה • 💪 חזק', build: iron({ motion: 'worker', armScale: [1, 1.7], legs: '#a8141c', feet: '#a8b0b8', hips: '#a8b0b8', torso: '#a8141c', arms: '#a8b0b8', hands: '#c3c9cf', headColor: '#a8141c', gold: '#b8c0c8' }) },
   { id: 'mk43', name: 'מארק 43', speed: 9.5, jump: 13.5, fly: true, flyFast: true, pow: '✈️ טס הכי מהר בלי הגבלה', build: iron({ motion: 'agile', legs: '#b0101a', feet: '#f0c040', hips: '#f0c040', torso: '#b0101a', arms: '#f0c040', hands: '#b0101a', headColor: '#b0101a', gold: '#f0c040' }) },
   { id: 'roboHeart', name: 'רובו-לב', speed: 9, jump: 13, fly: true, heartPulse: true, pow: '✈️ טס • 💗 פעולה = דופק לב משמח', build: buildRoboHeart },
-  { id: 'patrick', name: 'פטריק', speed: 8, jump: 12.5, strong: true, growX: true, pow: '💪 חזק — מזיז בלוקים כסופים', build: buildPatrick },
+  { id: 'patrick', name: 'פטריק', speed: 8, jump: 12.5, strong: true, growX: true, pow: '💪 גדלו והפכו לפטריק החזק', build: buildPatrick },
   { id: 'greenGiant', name: 'הענק הירוק', speed: 8, jump: 13, strong: true, growX: true, pow: '🟢 פעולה = לגדול • 💪 חזק', build: buildGreenGiant },
   { id: 'banner', name: 'ברוס באנר', speed: 9.8, jump: 12.5, shift: 'greenHulk', pow: '🟢 פעולה הופכת להאלק', build: buildBanner },
   { id: 'greenHulk', name: 'האלק', speed: 8.7, jump: 16, strong: true, shift: 'banner', pow: '💪 כוח וקפיצה גבוהה • פעולה חוזרת לברוס', build: buildGreenHulk },
@@ -1020,6 +1164,9 @@ if (freeExplore) CHARS.push(
     pow:'🕸️ פעולה ליד בניין מושכת לגג • קפיצה כפולה', build:buildSpiderHero },
   { id:'doom', name:'דוקטור דום', speed:9.2, jump:12.5, fly:true,
     pow:'✨ החזיקו קפיצה כדי לרחף ולעוף', build:buildDoom },
+  { id:'venom', name:'ונום', speed:10, jump:14, dbl:true, strong:true, resize:true,
+    pow:'מגה ונום פי 60 • קפיצה כפולה', build:buildVenom },
+  { id:'sonic',name:'סוניק',speed:25,jump:15,dbl:true,pow:'⚡ סופר סוניק והיפר סוניק',build:buildSonic },
 );
 const TONY_SUIT = iron({ motion: 'agile', legs: '#b3121b', feet: '#d4a017', hips: '#d4a017', torso: '#b3121b', arms: '#b3121b', hands: '#d4a017', headColor: '#b3121b', gold: '#d4a017' });
 
@@ -1032,15 +1179,478 @@ const MOTION = {
   armor:   { pace: 1.15, stride: 0.67, bob: 0.066, sway: 0.040, arms: 0.70, lean: 0.105, float: 0.0 },
   worker:  { pace: 0.98, stride: 0.74, bob: 0.077, sway: 0.085, arms: 0.61, lean: 0.086, float: 0.0 },
   agile:   { pace: 1.05, stride: 0.67, bob: 0.073, sway: 0.060, arms: 0.79, lean: 0.250, float: 0.0 },
+  venom:   { pace: 0.94, stride: 0.75, bob: 0.14, sway: 0.082, arms: 0.79, lean: 0.18, float: 0 },
   heavy:   { pace: 0.86, stride: 0.57, bob: 0.110, sway: 0.070, arms: 0.75, lean: 0.070, float: 0.0 },
   greenHulk: { pace: 0.84, stride: 0.72, bob: 0.15, sway: 0.09, arms: 0.64, lean: 0.25, float: 0.0 },
 };
+// Full-body forms share a four-unit rig. Moving the local mounts lets each
+// plate fly into place while the character is still walking or flying.
+const titanHoop = new THREE.TorusGeometry(0.5,0.055,8,32);
+// Sonic keeps one articulated rig across all three forms. The swept quills
+// lift, the shoes stay planted, and the trail follows the route around turns.
+const SONIC_FORMS = [
+  {name:'סוניק', color:'#1454eb', trail:'#47deff', speed:25},
+  {name:'סופר סוניק', color:'#ffcd16', trail:'#ffdf46', speed:55},
+  {name:'היפר סוניק', color:'#eef3ff', trail:'#bc8bff', speed:95}
+];
+const sonicFur=mat('#1454eb',true,{shininess:46,specular:0x475989});
+function buildSonic(){
+  const root=new THREE.Group(),legs=[],arms=[],quills=[];
+  function joint(parent,x=0,y=0,z=0){
+    const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g;
+  }
+  const body=joint(root),head=joint(body,0,1.88,0.05);
+  const fur=sonicFur,peach=mat('#ffc48c'),white=mat('#fffdf4'),black=mat('#151b35'),red=mat('#e62438');
+  const oval=(parent,m,...args)=>mesh(GEO.sph,m,parent,...args);
+  oval(body,fur,0,1.09,0,0.62,0.9,0.64);
+  oval(body,peach,0,1.08,0.22,0.47,0.69,0.25);
+  oval(head,fur,0,0,-0.05,1.32,1.26,1.26);
+  for(const [x,y,length] of [[0,0.26,1.28],[-0.37,0.1,1.08],[0.37,0.1,1.08],[-0.31,-0.21,0.91],[0.31,-0.21,0.91],[0,-0.26,0.94]]){
+    const quill=joint(head,x,y,-0.29);
+    mesh(GEO.cone,fur,quill,0,length*0.38,0,0.71,length,0.68);
+    quill.rotation.order='YXZ';
+    quill.rotation.y=-x*1.23;
+    quill.rotation.x=-2.05+y*0.8;
+    quills.push({quill,y});
+  }
+  for(const s of [-1,1]){
+    mesh(GEO.cone,fur,head,s*0.43,0.49,0,0.44,0.6,0.42).rotation.z=-s*0.35;
+    mesh(GEO.cone,peach,head,s*0.45,0.52,0.092,0.29,0.39,0.29).rotation.z=-s*0.35;
+    oval(head,white,s*0.205,0.015,0.46,0.5,0.64,0.31).rotation.z=-s*0.18;
+    oval(head,mat('#007f79'),s*0.155,-0.045,0.611,0.125,0.29,0.069);
+    oval(head,black,s*0.155,-0.06,0.635,0.076,0.21,0.049);
+    oval(head,white,s*0.142,0.012,0.658,0.046,0.061,0.02);
+    oval(head,fur,s*0.18,0.305,0.483,0.63,0.29,0.29).rotation.z=s*0.58;
+    const leg=joint(body,s*0.17,0.81,0);legs.push(leg);
+    mesh(GEO.cyl,fur,leg,0,-0.28,0,0.16,0.63,0.16);
+    mesh(GEO.cyl,white,leg,0,-0.50,0,0.35,0.18,0.34);
+    oval(leg,red,0,-0.643,0.135,0.45,0.33,0.81);
+    oval(leg,white,0,-0.628,0.132,0.465,0.37,0.19);
+    mesh(armorPlate,mat('#ffbf2c'),leg,s*0.208,-0.62,0.12,0.07,0.13,0.14);
+    mesh(armorPlate,white,leg,0,-0.777,0.14,0.414,0.071,0.74);
+    const arm=joint(body,s*0.298,1.35,0);arms.push(arm);
+    mesh(GEO.cyl,peach,arm,s*0.09,-0.29,0,0.14,0.62,0.14).rotation.z=s*0.3;
+    mesh(GEO.cyl,white,arm,s*0.18,-0.56,0,0.34,0.17,0.34);
+    oval(arm,white,s*0.21,-0.76,0.03,0.36,0.39,0.39);
+    oval(arm,white,s*0.08,-0.72,0.14,0.14,0.19,0.17);
+  }
+  oval(head,peach,0,-0.243,0.424,1.02,0.45,0.49);
+  oval(head,black,0,-0.147,0.695,0.2,0.154,0.18);
+  oval(head,black,0.241,-0.325,0.635,0.174,0.029,0.026).rotation.z=0.28;
+  mesh(GEO.cone,fur,head,0,0.264,0.597,0.37,0.393,0.21).rotation.x=PI;
+  function run(pose,t,form){
+    const fast=pose.gait;
+    body.rotation.x+=0.24*fast;body.position.z=-0.28*fast;
+    head.rotation.x-=0.15*fast;
+    const lift=Math.sin(PI*clamp((infusionDuration-racer.flash)/1.25,0,1))*(1-fast);
+    body.position.y+=lift*0.25;
+    head.rotation.x+=lift*0.22;
+    quills.forEach(({quill,y})=>{
+      quill.rotation.x=-2.05+y*0.8+form*0.69+Math.sin(t*9+y)*0.045;
+    });
+    arms.forEach((a,i)=>{
+      a.rotation.x=THREE.MathUtils.lerp(a.rotation.x,1.19+Math.sin(pose.phase+i*PI)*0.19,fast);
+      a.rotation.z=(i?1:-1)*(0.07+fast*0.08+lift*1.12+pose.air*0.25);
+    });
+  }
+  return {root,body,head,arms,legs,run,motion:'agile',h:2.71,r:0.43};
+}
+// Local space keeps all seven stones with the runner even at Hyper speed.
+const infusionDuration=1.55;
+const racer={level:0,charge:0,visual:0,flash:0,velocity:0,from:0};
+function setSonicForm(level,announce=true){
+  racer.from=racer.visual;
+  racer.level=level;
+  racer.flash=announce?infusionDuration:0;
+  if(!announce){
+    racer.visual=level;
+    sonicFur.color.set(SONIC_FORMS[level].color);
+  }else{
+    toast('⚡ '+SONIC_FORMS[level].name,1.25);
+    sfx(260,0.98,'triangle',0.065,990);
+  }
+  refreshPlayerArmor();
+}
+function makeEmeraldOrbit(parent){
+  const orbit=new THREE.Group();
+  parent.add(orbit);
+  const cut=new THREE.LatheGeometry([[0,-0.23],[0.205,0.02],[0.205,0.055],[0.126,0.15],[0,0.15]]
+    .map(([r,y])=>new THREE.Vector2(r,y)),8);
+  const dust=new THREE.OctahedronGeometry(0.059);
+  const stones=[0xff164a,0xffb900,0x00ed79,0x00dfff,0x254aff,0xb12aff,0xffffff].map(color=>{
+    const gem=new THREE.Mesh(cut,new THREE.MeshPhongMaterial({
+      color,flatShading:true,emissive:color,emissiveIntensity:0.27,shininess:18,specular:0xffffff
+    }));
+    orbit.add(gem);
+    pickupGlow(gem,color,0,1.15);
+    const light=new THREE.MeshBasicMaterial({color});
+    const tail=Array.from({length:5},()=>{
+      const dot=new THREE.Mesh(dust,light);
+      orbit.add(dot);return dot;
+    });
+    return {gem,tail};
+  });
+  function place(obj,i,t,scale){
+    const angle=i*2*PI/7+4*t+2.2*t*t;
+    const radius=THREE.MathUtils.smoothstep(t,0,0.24)*(1-THREE.MathUtils.smoothstep(t,0.77,1.15));
+    obj.position.set(1.64*Math.cos(angle)*radius,1.47*Math.sin(angle)*radius,
+      0.34+radius*(0.63*Math.cos(angle)+0.28*Math.sin(angle)));
+    obj.scale.setScalar(scale*Math.min(1,radius*2));
+    obj.rotation.set(0.28,6*t+i,-0.26*Math.cos(angle));
+  }
+  return t=>{
+    orbit.visible=t<1.25;
+    if(!orbit.visible)return;
+    orbit.position.copy(P.pos);orbit.position.y+=1.57;
+    orbit.rotation.y=camYaw;
+    stones.forEach(({gem,tail},i)=>{
+      place(gem,i,t,1);
+      tail.forEach((dot,j)=>place(dot,i,t-(j+1)*0.018,1-j*0.16));
+    });
+  };
+}
+const speedRibbon=(()=>{
+  const group=new THREE.Group(); scene.add(group); group.visible=false;
+  const paths=Array.from({length:3},()=>{
+    const geo=new THREE.BufferGeometry(),pos=new THREE.BufferAttribute(new Float32Array(16*6),3);
+    geo.setAttribute('position',pos);
+    const indices=[];
+    for(let i=0;i<30;i+=2)indices.push(i,i+1,i+2,i+1,i+3,i+2);
+    geo.setIndex(indices);
+    const strip=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({transparent:true,opacity:0.77,depthWrite:false,side:THREE.DoubleSide}));
+    strip.frustumCulled=false;group.add(strip);return strip;
+  });
+  const history=Array.from({length:16},()=>new THREE.Vector3());
+  const ring=new THREE.Mesh(titanHoop,new THREE.MeshBasicMaterial({transparent:true,color:'#ffffff',depthWrite:false}));
+  group.add(ring);
+  const targetColor=new THREE.Color();
+  let orbit;
+  function update(dt,speed){
+    const active=P.c.id==='sonic';
+    if(!active){group.visible=false;return;}
+    const level=racer.level;
+    const before=racer.flash;
+    racer.flash=Math.max(0,before-dt);
+    const t=infusionDuration-racer.flash;
+    if(racer.flash && !orbit)orbit=makeEmeraldOrbit(group);
+    if(orbit)orbit(t);
+    const mix=THREE.MathUtils.smoothstep(t,0.85,1.22);
+    racer.visual=THREE.MathUtils.lerp(racer.from,level,mix);
+    const form=SONIC_FORMS[level];
+    sonicFur.color.set(SONIC_FORMS[Math.round(racer.from)].color).lerp(targetColor.set(form.color),mix);
+    if(level===2 && mix===1){
+      sonicFur.color.setHSL((time*0.37)%1,0.82,0.89);
+      sonicFur.emissive.setHSL((time*0.37+0.18)%1,0.75,0.16);
+    }else sonicFur.emissive.setHex(racer.visual>0.5?0x623100:0x000000);
+    const pulse=Math.max(0,1-Math.abs(t-1.13)/0.29);
+    sonicFur.emissive.lerp(targetColor.setHex(0xffffff),pulse*0.85);
+    if(before>0.45 && racer.flash<=0.45){
+      burstSparkle(P.pos.x,P.pos.y+1.5,P.pos.z,36,[form.trail,'#ffffff',form.color]);
+      sfx(740+level*110,0.36,'sine',0.085,1400);
+    }
+    if(!group.visible||history[0].distanceTo(P.pos)>8)for(const point of history)point.copy(P.pos);
+    group.visible=true;
+    const blend=1-Math.exp(-dt*75);
+    for(let i=15;i>0;i--)history[i].lerp(history[i-1],blend);
+    history[0].copy(P.pos);
+    paths.forEach((strip,k)=>{
+      strip.visible=speed>8;
+      if(!strip.visible)return;
+      const pos=strip.geometry.attributes.position;
+      strip.material.color.set(level===2?['#ff76c9','#7efcff','#fff19d'][k]:k===1?'#ffffff':SONIC_FORMS[level].trail);
+      for(let i=0;i<16;i++){
+        const p=history[i],offset=(k-1)*0.26,w=0.087*(1-i/15);
+        // Face the camera so the ribbons stay wide when running straight ahead.
+        for(let j=0;j<2;j++){
+          const edge=(j?1:-1)*w;
+          pos.setXYZ(i*2+j,p.x+Math.cos(P.yaw)*offset+Math.cos(camYaw)*edge,
+            p.y+0.8+k*0.23+edge*0.6,p.z-Math.sin(P.yaw)*offset-Math.sin(camYaw)*edge);
+        }
+      }
+      pos.needsUpdate=true;
+    });
+    ring.visible=t>1.1 && racer.flash>0;ring.material.opacity=racer.flash*1.9;
+    ring.position.copy(P.pos);ring.position.y+=1.25;
+    ring.scale.setScalar(0.5+(t-1.1)*13);
+    ring.rotation.y=camYaw;ring.material.color.set(SONIC_FORMS[level].trail);
+  }
+  return {update};
+})();
+
+const titanGlass = new THREE.MeshPhongMaterial({color:0x70eaff,transparent:true,opacity:0.23,depthWrite:false,shininess:95});
+// The curved tip and the wide jaw share one continuous profile.
+const strongStarHead = (() => {
+  const profile = [[0,0],[0.52,0.04],[0.57,0.19],[0.49,0.46],[0.39,0.77],
+    [0.31,1.04],[0.22,1.29],[0.13,1.46],[0.07,1.53],[0,1.55]];
+  const geo = new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),32);
+  const pos = geo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const bend = Math.max(0,pos.getY(i)-0.72);
+    pos.setX(i,pos.getX(i)+0.4*bend*bend);
+  }
+  geo.computeVertexNormals();
+  return geo;
+})();
+function buildTitan(kind,base) {
+  const root = new THREE.Group(), arms=[], legs=[], elbows=[], mounts=[], jets=[], fins=[], bubbles=[];
+  function pivot(parent,x=0,y=0,z=0) {
+    const node=new THREE.Group(); parent.add(node); node.position.set(x,y,z); return node;
+  }
+  const frame=pivot(root), body=pivot(frame), emitters=[];
+  frame.scale.setScalar(base.h/4);
+  const ocean=kind==='sponge';
+  const dark=mat('#242232'), shell=mat('#8b1324',false,{shininess:68,specular:0x976458});
+  const white=mat(ocean?'#fffdf4':'#a79c93'), trim=mat('#e5b565',false,{shininess:83,specular:0xffde95});
+  const light=mat('#fffde8',false,{emissive:0xffdb83});
+  const plate=(p,m,...args)=>mesh(armorPlate,m,p,...args);
+  const orb=(p,m,...args)=>mesh(GEO.sph,m,p,...args);
+  function mount(p,x,y,z,delay) {
+    const node=pivot(p,x,y,z);
+    mounts.push({node,x,y,z,delay});
+    return node;
+  }
+  function assemble(t) {
+    for(const {node,x,y,z,delay} of mounts) {
+      const k=clamp((t-delay)/0.37,0,1), out=(1-k)**3;
+      node.visible=k>0;
+      node.scale.setScalar(1-out);
+      node.position.set(x+Math.sign(x)*out*1.7,y+out*(delay*4-0.8),z+out*(z<0?-1:1));
+      node.rotation.y=out*(x<0?-2:2);
+    }
+  }
+  if(kind==='patrick'){
+    const skin=mat('#ff9189',false,{shininess:28,specular:0x43231f});
+    const spot=mat('#cc5c61'), teeth=mat('#fffceb'), ink=mat('#361e31');
+    const green=mat('#bce951'), purple=mat('#9551c4');
+    const head=pivot(body,0,2.53,0.17);
+    mesh(strongStarHead,skin,head);
+    orb(head,ink,0,0.19,0.536,0.77,0.32,0.16);
+    for(let i=-2;i<=2;i++){
+      const y=0.065*i*i/4;
+      orb(head,teeth,i*0.129,0.296-y,0.597,0.119,0.102,0.056);
+      orb(head,teeth,i*0.12,0.092+y*0.6,0.596,0.11,0.081,0.05);
+    }
+    orb(body,skin,0,1.67,0,1.58,1.86,0.98);
+    orb(body,skin,0,2.16,0,2.41,1.49,1.17);
+    orb(body,spot,0,1.2,0.43,0.11,0.08,0.055);
+    plate(body,green,0,0.82,0,1.38,0.44,0.93);
+    plate(body,mat('#85b33c'),0,1.016,0,1.4,0.08,0.94);
+    function flower(parent,x,y,z,size){
+      for(let i=0;i<5;i++){
+        const a=i*2*PI/5;
+        orb(parent,purple,x+size*0.56*Math.cos(a),y+size*0.56*Math.sin(a),z,size,size*0.65,0.04).rotation.z=a;
+      }
+      orb(parent,green,x,y,z+Math.sign(z)*0.018,size*0.48,size*0.48,0.03);
+    }
+    for(const s of [-1,1]){
+      orb(head,teeth,s*0.157,0.55,0.425,0.335,0.44,0.236);
+      orb(head,ink,s*0.106,0.527,0.54,0.083,0.14,0.039);
+      plate(head,ink,s*0.157,0.765,0.484,0.32,0.092,0.067).rotation.z=s*0.64;
+      flower(body,s*0.36,0.81,s*0.47,0.19);
+      const leg=pivot(body,s*0.36,0.69,0); legs.push(leg);
+      orb(leg,skin,0,-0.42,0.05,0.47,0.56,0.58);
+      plate(leg,green,0,-0.13,0,0.65,0.42,0.83);
+      flower(leg,-s*0.054,-0.18,-s*0.426,0.144);
+      const pec=mount(body,s*0.56,2.16,0.34,0.07);
+      orb(pec,skin,0,0,0,1.23,1.04,0.78);
+      orb(pec,spot,s*0.14,-0.138,0.359,0.105,0.062,0.03);
+      orb(body,skin,s*0.56,2.22,-0.29,1.14,1.07,0.62);
+      const arm=pivot(body,s*1.13,2.46,0); arms.push(arm);
+      const shoulder=mount(arm,s*0.08,-0.1,0,0.23);
+      orb(shoulder,skin,0,0,0,0.91,0.99,0.95);
+      orb(shoulder,skin,s*0.13,-0.48,0.06,0.78,0.99,0.84);
+      const elbow=pivot(arm,s*0.25,-0.95,0); elbows.push(elbow);
+      const forearm=mount(elbow,0,-0.36,0,0.4);
+      orb(forearm,skin,0,0,0,0.62,1.06,0.71);
+      const fist=mount(elbow,-s*0.06,-0.9,0.08,0.55);
+      plate(fist,skin,0,0,0,0.55,0.51,0.56);
+      orb(fist,skin,-s*0.23,0.04,0.23,0.26,0.28,0.25);
+      for(let j=-1;j<=1;j++)orb(fist,skin,0.16*j,-0.11,0.25,0.17,0.28,0.16);
+    }
+    const titanMotion=(pose,t,cheer,ease)=>{
+      const flex=pose.flex=THREE.MathUtils.lerp(pose.flex||0,cheer?1:0,ease);
+      const stride=Math.sin(pose.phase)*pose.gait;
+      body.scale.x=1+0.02*Math.sin(t*3)+0.06*flex+0.09*pose.impact;
+      body.rotation.y-=0.18*stride;
+      body.rotation.x+=0.22*pose.impact;
+      head.rotation.y=0.14*stride;
+      arms.forEach((arm,i)=>{
+        const s=i?1:-1;
+        arm.rotation.z=s*(0.13+0.88*flex+0.35*pose.air);
+        arm.rotation.x*=1-flex;
+        elbows[i].rotation.z=s*(-0.3+2.48*flex);
+        elbows[i].rotation.x-=0.48*pose.gait+0.55*pose.air;
+      });
+    };
+    return {root,body,arms,legs,elbows,head,motion:'heavy',h:base.h,r:base.r,base,assemble,titanMotion};
+  }
+  if(ocean) {
+    const yellow=mat('#ffdf37',false,{shininess:32,specular:0x453512});
+    const pore=mat('#cc9e1b'), band=mat('#dc3126'), shoe=mat('#211930');
+    plate(body,yellow,0,1.74,0,1.36,1.65,0.76);
+    orb(body,yellow,0,2.43,0,2.56,1.72,1.16);
+    plate(body,mat('#975332'),0,0.71,0,1.23,0.33,0.77);
+    plate(body,white,0,0.96,0,1.26,0.19,0.8);
+    plate(body,band,0,0.83,0.43,0.16,0.39,0.09);
+    const face=mount(body,0,3.47,0.09,0.02);
+    plate(face,yellow,0,0,0,1.41,1.06,0.86);
+    plate(face,band,0,0.32,0,1.49,0.13,0.93);
+    for(let i=-2;i<=2;i++)mesh(GEO.stud,yellow,face,i*0.27,0.54,0,0.38,0.48,0.38);
+    for(const s of [-1,1]){
+      orb(face,white,s*0.19,0.04,0.44,0.42,0.39,0.16);
+      orb(face,mat('#218ad4'),s*0.13,0.025,0.515,0.18,0.18,0.058);
+      orb(face,shoe,s*0.13,0.025,0.535,0.11,0.13,0.052);
+      orb(face,white,s*0.13-0.016,0.051,0.562,0.041,0.044,0.015);
+      plate(face,shoe,s*0.218,0.145,0.532,0.47,0.067,0.068).rotation.z=s*0.39;
+      plate(face,shoe,s*0.142,-0.255,0.452,0.31,0.046,0.04).rotation.z=-s*0.19;
+      plate(face,white,s*0.083,-0.304,0.472,0.133,0.134,0.07);
+      orb(face,pore,s*0.55,-0.17,0.434,0.115,0.16,0.018);
+      orb(face,pore,s*0.53,0.12,0.434,0.085,0.08,0.018);
+      const ribbon=pivot(face,0.55,0.3,-0.38);
+      fins.push(ribbon);
+      plate(ribbon,band,0.38,0,0,0.79,0.12,0.08);
+      const leg=pivot(body,s*0.31,0.58,0);legs.push(leg);
+      mesh(GEO.cyl,yellow,leg,0,-0.14,0,0.13,0.32,0.13);
+      mesh(GEO.cyl,white,leg,0,-0.34,0,0.15,0.27,0.15);
+      mesh(GEO.cyl,band,leg,0,-0.26,0,0.154,0.04,0.154);
+      orb(leg,shoe,0,-0.48,0.09,0.32,0.22,0.46);
+      for(let i=0;i<3;i++)orb(body,yellow,s*0.27,1.23+0.3*i,0.37,0.55,0.4,0.31);
+      const pec=mount(body,s*0.54,2.51,0.37,0.18);
+      orb(pec,yellow,0,0,0,1.16,1.06,0.84);
+      orb(pec,pore,s*0.13,0.09,0.403,0.16,0.12,0.03);
+      orb(pec,pore,s*0.28,-0.07,0.36,0.09,0.075,0.03);
+      const arm=pivot(body,s*1.17,2.7,0);arms.push(arm);
+      const upper=mount(arm,s*0.09,-0.2,0,0.31);
+      orb(upper,yellow,0,0,0,0.92,1.07,0.98);
+      orb(upper,yellow,s*0.13,-0.54,0.05,0.76,1.03,0.83);
+      orb(upper,pore,s*0.15,0,0.46,0.14,0.22,0.03);
+      orb(upper,pore,s*0.09,0.14,-0.46,0.18,0.13,0.03);
+      const elbow=pivot(arm,s*0.24,-1,0);elbows.push(elbow);
+      const fist=mount(elbow,-s*0.04,-0.38,0,0.48);
+      orb(fist,yellow,0,0,0,0.66,1.08,0.74);
+      plate(fist,yellow,0,-0.59,0.07,0.56,0.47,0.56);
+      for(let i=-1;i<=1;i++)orb(fist,yellow,i*0.16,-0.72,0.32,0.19,0.25,0.2);
+      orb(fist,yellow,-s*0.27,-0.5,0.25,0.22,0.28,0.24);
+    }
+    orb(face,yellow,0,-0.12,0.56,0.17,0.14,0.41).rotation.x=0.2;
+    for(let i=0;i<8;i++){
+      const bubble=pivot(frame);
+      orb(bubble,titanGlass,0,0,0,0.39,0.39,0.39);
+      orb(bubble,white,-0.08,0.1,0.14,0.07,0.05,0.06);
+      bubbles.push(bubble);
+    }
+  } else {
+    // Burgundy segmented shell, gold mask, collar rails and recessed reactor.
+    plate(body,dark,0,1.99,0,1.57,1.7,1.01);
+    for(let i=0;i<3;i++){
+      plate(body,shell,0,1.3+i*0.29,0,1.58-i*0.09,0.27,1.17);
+      for(const s of [-1,1])
+        plate(body,i===0?trim:white,s*0.46,1.3+i*0.29,0.59,0.56,0.066,0.09).rotation.z=s*0.28;
+    }
+    const helmet=mount(body,0,3.39,0.21,0.25);
+    orb(helmet,shell,0,0,0,1.15,1.18,1.18);
+    plate(helmet,shell,0,0.06,0,0.93,0.96,0.9);
+    plate(helmet,trim,0,0.03,0.48,0.87,0.77,0.26);
+    plate(helmet,trim,0,-0.31,0.44,0.63,0.36,0.3);
+    plate(helmet,shell,0,0.35,0.523,0.26,0.47,0.23);
+    plate(helmet,dark,0,-0.245,0.616,0.41,0.038,0.03);
+    const core=mount(body,0,2.69,0.8,0.57);
+    emitters.push(pivot(core,0,0,0.24));
+    plate(core,dark,0,0,0,0.55,0.49,0.16);
+    for(const [m,w,z] of [[trim,0.46,0.1],[white,0.35,0.15],[light,0.26,0.19]])
+      mesh(GEO.cyl,m,core,0,0,z,w,0.08,w).rotation.x=PI/2;
+    for(const s of [-1,1]){
+      plate(helmet,dark,s*0.208,0.04,0.616,0.37,0.136,0.05).rotation.z=s*0.27;
+      plate(helmet,light,s*0.203,0.04,0.647,0.29,0.062,0.025).rotation.z=s*0.27;
+      plate(helmet,shell,s*0.39,-0.21,0.56,0.13,0.49,0.13).rotation.z=-s*0.42;
+      mesh(GEO.cyl,white,helmet,s*0.54,-0.03,0,0.39,0.1,0.39).rotation.z=PI/2;
+      const leg=pivot(body,s*0.46,1.34,0); legs.push(leg);
+      plate(leg,dark,0,-0.54,0,0.68,1.09,0.73);
+      const boot=mount(leg,s*0.02,-0.91,0,0.02);
+      plate(boot,shell,0,0,0,0.86,0.72,0.98);
+      plate(boot,white,0,0.23,0.47,0.67,0.52,0.27);
+      plate(boot,trim,0,-0.28,0.15,0.89,0.31,1.25);
+      plate(boot,light,0,-0.04,-0.49,0.59,0.14,0.08);
+      const chest=mount(body,s*0.58,2.64,0,0.32);
+      orb(chest,shell,0,0,0,1.46,1.48,1.6);
+      plate(chest,shell,0,0.01,0.26,1.13,1.12,1.04).rotation.z=s*0.31;
+      for(const f of [-1,1]){
+        plate(chest,white,s*0.05,0.38,f*0.762,1.12,0.136,0.15).rotation.z=s*0.46;
+        plate(chest,dark,s*0.1,-0.22,f*0.772,1,0.18,0.09).rotation.z=s*0.38;
+        plate(chest,trim,s*0.1,-0.24,f*0.823,0.92,0.06,0.04).rotation.z=s*0.38;
+        plate(chest,dark,s*0.28,0.14,f*0.794,0.4,0.24,0.09).rotation.z=-s*0.32;
+        for(const y of [0.09,0.18])plate(chest,light,s*0.28,y,f*0.843,0.27,0.048,0.035).rotation.z=-s*0.32;
+      }
+      const arm=pivot(body,s*1.34,2.8,0); arms.push(arm);
+      plate(arm,dark,0,-0.42,0,0.71,1.05,0.79);
+      const elbow=pivot(arm,0,-0.81,0); elbows.push(elbow);
+      const cuff=mount(elbow,s*0.04,-0.33,0,0.31);
+      plate(cuff,shell,0,0,0,0.96,0.98,1);
+      plate(cuff,white,0,-0.36,0,0.99,0.11,1.05);
+      plate(cuff,trim,s*0.34,0,0.44,0.27,0.84,0.21);
+      plate(cuff,dark,-s*0.06,0,0.51,0.23,0.64,0.1);
+      plate(cuff,light,-s*0.06,-0.11,0.575,0.09,0.25,0.03);
+      emitters.push(pivot(elbow,0,-1.36,0.1));
+      mesh(GEO.cyl,light,elbow,0,-1.31,0.1,0.34,0.08,0.34);
+      plate(elbow,shell,0,-1,0,0.78,0.49,0.73);
+      for(let i=-1;i<=1;i++)plate(elbow,dark,i*0.24,-1.1,0.26,0.22,0.42,0.41);
+      const pad=mount(arm,s*0.11,0,0,0.45);
+      orb(pad,shell,0,0,0,1.32,1.46,1.53);
+      plate(pad,shell,0,0,0,1.08,1.1,1.26).rotation.z=s*0.3;
+      plate(pad,white,0,0.46,0,0.99,0.15,1.19).rotation.z=-s*0.36;
+      for(let i=-1;i<=1;i++)plate(pad,dark,s*0.14,i*0.16,0.72,0.47,0.075,0.07).rotation.z=-s*0.28;
+      const wing=pivot(mount(body,s*0.71,2.51,-0.83,0.52)); fins.push(wing);
+      plate(wing,dark,0,0,0,0.67,1.72,0.62);
+      plate(wing,trim,0,0.69,0,0.72,0.72,0.65);
+      for(let j=0;j<3;j++)plate(wing,light,0,0.18-j*0.23,-0.31,0.5,0.12,0.06);
+      const jet=pivot(wing,0,-0.85,0); jets.push(jet);
+      mesh(GEO.cone,light,jet,0,-0.66,0,0.59,1.4,0.59).rotation.x=PI;
+    }
+  }
+  function motion(pose,t,cheering,ease) {
+    if(ocean) {
+      const flex=pose.flex=THREE.MathUtils.lerp(pose.flex||0,cheering?1:0,ease);
+      const breath=Math.sin(t*3.8);
+      body.scale.x=1+0.02*breath+0.05*flex;
+      body.rotation.y-=Math.sin(pose.phase)*pose.gait*0.19;
+      fins.forEach((ribbon,i)=>{
+        ribbon.rotation.z=(i?0.26:-0.34)+0.15*Math.sin(t*8+i);
+        ribbon.rotation.y=0.33+pose.gait*0.76;
+        arms[i].rotation.x*=1-flex;
+        arms[i].rotation.z=(i?1:-1)*(0.12+1.08*flex+0.37*pose.air);
+        elbows[i].rotation.z=(i?1:-1)*(2.16*flex-0.21);
+        elbows[i].rotation.x=(elbows[i].rotation.x-0.45*pose.gait)*(1-flex);
+      });
+      bubbles.forEach((b,i)=>{
+        const k=(t*0.33+i/8)%1;
+        b.position.set(Math.sin(i*2.4+t)*1.71,4.3*k,Math.cos(i*2.4+t)*1.32);
+        b.scale.setScalar(Math.sin(PI*k));
+      });
+    } else {
+      body.position.y-=pose.impact*0.22;
+      body.rotation.y-=Math.sin(pose.phase)*pose.gait*0.14;
+      body.rotation.x=THREE.MathUtils.lerp(body.rotation.x,-0.12,cosmic.pose);
+      fins.forEach((wing,i)=>{
+        arms[i].rotation.x=THREE.MathUtils.lerp(arms[i].rotation.x,i?-1.70:-2.46,cosmic.pose);
+        arms[i].rotation.z=THREE.MathUtils.lerp(arms[i].rotation.z,(i?1:-1)*0.45,cosmic.pose);
+        wing.rotation.z=(i?1:-1)*(0.09+pose.flight*0.3+pose.impact*0.14);
+        wing.rotation.x=pose.flight*0.32;
+        arms[i].rotation.z+=(i?1:-1)*ease*(0.14+pose.impact*0.25);
+        elbows[i].rotation.x=(elbows[i].rotation.x-0.36*pose.gait-0.26*pose.impact)*(1-cosmic.pose);
+        jets[i].scale.y=0.1+pose.flight*(1+0.13*Math.sin(t*31+i));
+      });
+    }
+  }
+  return {root,body,arms,legs,elbows,emitters,motion:ocean?'runner':'heavy',
+    h:base.h,r:base.r,base,assemble,titanMotion:motion};
+}
+
 function animateCharacter(model, dt, frame) {
   const style = MOTION[model.motion] || MOTION.runner;
   const greenHulk = model.motion === 'greenHulk';
   const pose = model.pose ||= { phase: 0, gait: 0, air: 0, flight: 0, impact: 0, vy: 0, airborne: false };
   const glide = 1 - Math.exp(-dt * 13);
-  const stepSpeed = Math.min(frame.speed, 12);
+  const stepSpeed = Math.min(frame.speed, model.run ? 19 : 12);
   pose.phase = (pose.phase + stepSpeed * dt * 1.27 * style.pace) % (2 * PI);
   pose.gait += ((frame.ground ? clamp(stepSpeed / 6.8, 0, 1) : 0) - pose.gait) * glide;
   pose.air += ((frame.ground ? 0 : 1) - pose.air) * glide;
@@ -1102,6 +1712,10 @@ function animateCharacter(model, dt, frame) {
     }
     if (model.elbows) model.elbows[i].rotation.x = -0.25 - Math.abs(kick) * 0.38 - flying * 0.24;
     if (greenHulk) model.elbows[i].rotation.x -= pose.gait * 0.34 + pose.air * 0.28 + pose.impact * 0.26;
+    if (model.motion === 'venom') {
+      model.elbows[i].rotation.x -= 0.24 + 0.28 * pose.gait + 0.32 * pose.air;
+      arm.rotation.y = -side * (0.22 + 0.15 * pose.impact);
+    }
     if (model.claws) model.claws[i].rotation.z = side * (0.16 + 0.19 * Math.abs(kick) + (frame.cheer ? 0.22 : 0));
   }
   if (model.spongeShell) {
@@ -1110,6 +1724,8 @@ function animateCharacter(model, dt, frame) {
     model.tie.rotation.x = -0.13 - 0.29 * pose.gait - 0.13 * idle;
   }
   if (model.cape) model.cape.rotation.x = 0.16 + 0.40 * pose.gait + 0.72 * flying + idle * 0.06;
+  model.run?.(pose,time,racer.visual);
+  model.titanMotion?.(pose,time,frame.cheer,glide);
   blinkModel(model, frame.buddy ? 0.7 : 0);
   if (model.flames) model.flames.forEach((flame, i) => {
     flame.visible = flying > 0.12;
@@ -1710,6 +2326,7 @@ function placeOuterLandmark(chunk, landmark) {
     for (const side of [-1,1]) {
       solid(0, 6.75, side*7.85, 10, 1.5, 2, stone);
       at(0, 7.65, side*7.85, 12, 0.35, 2.6, trim);
+      if (!group) continue;
       const arch = mesh(assets.arch, mat('#e7ceb2'), group, x, 4.2, z + side*8.97);
       arch.castShadow = false;
       const face = mesh(GEO.cyl, mat('#e3cfad'), group, x, 9.05, z + side*8.26, 3.1, 0.50, 3.1);
@@ -1739,6 +2356,7 @@ function placeOuterLandmark(chunk, landmark) {
       at(0, 6.85, end*4.95, 6.45, 0.52, 1.03, shadow);
       at(0, 5.95, end*4.95, 5.6, 0.30, 0.69, '#a3928d');
     }
+    if (!group) return;
     for (const side of [-1,1]) {
       const cable = [[-10.7,1.35],[-4.95,7.5],[-2.55,4.57],[0,3.8],[2.55,4.57],[4.95,7.5],[10.7,1.35]];
       for (let i = 0; i < cable.length - 1; i++) {
@@ -1753,6 +2371,7 @@ function placeOuterLandmark(chunk, landmark) {
       }
     }
   }
+  if (!group) return;
   const sign = assets.landmarkSigns[kind].clone();
   sign.position.set(x + (kind === 2 ? 5.5 : 0), kind === 0 ? 3.8 : kind === 1 ? 7.2 : 2.25,
     z + (kind === 0 ? 9.86 : kind === 1 ? 9.42 : 9.7));
@@ -1815,9 +2434,9 @@ function makeOuterCityAssets() {
     g.beginPath(); g.moveTo(-23,17); g.lineTo(0,0); g.lineTo(19,-32); g.stroke();
   });
   return {
-    street: new THREE.MeshPhongMaterial({map: street, shininess: 14}),
-    facade: new THREE.MeshPhongMaterial({map: facade, shininess: 25}),
-    props: new THREE.MeshPhongMaterial({shininess: 25}),
+    street: cityMaterial({map: street, shininess: 14}),
+    facade: cityMaterial({map: facade, shininess: 25}),
+    props: cityMaterial({shininess: 25}),
     facadeBox,
     wedge,
     clockFace: new THREE.PlaneGeometry(2.8, 2.8),
@@ -1828,26 +2447,32 @@ function makeOuterCityAssets() {
   };
 }
 
-function buildCityChunk(ix, iz) {
+// Near and distant blocks consume the exact same seeded layout draws.
+// Scenery skips meshes and gameplay side effects until it reaches the player.
+function buildCityChunk(ix, iz, scenery=false) {
   const assets = outerCityAssets ||= makeOuterCityAssets();
   const x = ix * CITY_CHUNK, z = iz * CITY_CHUNK;
   const random = cityChunkRandom(ix, iz);
-  const group = new THREE.Group();
-  group.position.set(x, 0, z);
-  const pavement = new THREE.Mesh(assets.pavement, assets.street);
-  pavement.rotation.x = -PI / 2;
-  pavement.position.set(30, 0.018, 30);
-  pavement.receiveShadow = true;
-  group.add(pavement);
+  const group = scenery ? null : new THREE.Group();
+  if(group){
+    group.position.set(x,0,z);
+    const pavement=new THREE.Mesh(assets.pavement,assets.street);
+    pavement.rotation.x=-PI/2;
+    pavement.position.set(30,0.018,30);
+    pavement.receiveShadow=true;
+    group.add(pavement);
+  }
   const buildings = [], props = [], colliders = [], parks = [], wedges = [], waterTanks = [], rounds = [], chunkTramps = [], floaters = [];
-  const round = (x, y, z, w, h, d, color) => rounds.push({ x, y, z, w, h, d, color });
+  const round = (x, y, z, w, h, d, color) => !scenery && rounds.push({ x, y, z, w, h, d, color });
   const landmark = outerLandmarkFor(ix, iz);
   const palette = ['#8397bc','#d5ad95','#b28b91','#94afac','#d2c2a0','#a09cb7'];
   const neighborhood = Math.floor(random() * 4);
   const color = colors => colors[Math.floor(random() * colors.length)];
-  const prop = (x, y, z, w, h, d, color) => props.push({ x, y, z, w, h, d, color });
+  const prop = (x, y, z, w, h, d, color) => {
+    if(!scenery || w*d>=14 || h>=4) props.push({x,y,z,w,h,d,color});
+  };
   const collider = (left, right, bottom, top, front, back) =>
-    colliders.push(addSolid(x+left, x+right, bottom, top, z+front, z+back));
+    !scenery && colliders.push(addSolid(x+left, x+right, bottom, top, z+front, z+back));
   const solidProp = (lx, ly, lz, w, h, d, color) => {
     prop(lx, ly, lz, w, h, d, color);
     collider(lx-w/2, lx+w/2, ly-h/2, ly+h/2, lz-d/2, lz+d/2);
@@ -1908,7 +2533,7 @@ function buildCityChunk(ix, iz) {
         prop(bx + a * 4.2, 0.2, bz + b * 4.2, 2.6, 0.25, 2.6, '#7a5236');
         for (const fa of [-0.7, 0, 0.7]) for (const fb of [-0.7, 0.7]) prop(bx + a * 4.2 + fa, 0.5, bz + b * 4.2 + fb, 0.4, 0.4, 0.4, color(['#ff6fb0', '#ffd23f', '#ff7a45', '#b388ff', '#ffffff']));
       }
-      if (random() < 0.7) chunkTramps.push(addTramp(x + bx - 7, 0, z + bz));
+      if (random() < 0.7 && !scenery) chunkTramps.push(addTramp(x + bx - 7, 0, z + bz));
       for (const dx of [-7, 7]) for (const dz of [-7, 7]) {
         prop(bx + dx, 1.09, bz + dz, 0.48, 2.1, 0.48, '#816253');
         prop(bx + dx, 2.62, bz + dz, 3.3, 1.9, 3.3, color(['#59965f','#40986f','#74a867']));
@@ -1939,7 +2564,7 @@ function buildCityChunk(ix, iz) {
         solidProp(bx + gx, 0.6, bz + gz, 3.2, 1.2, 1.6, rainbow[c]);
         for (const k of [-0.8, 0.8]) round(bx + gx + k, 1.32, bz + gz, 0.7, 0.24, 0.7, rainbow[c]);
       }
-      chunkTramps.push(addTramp(x + bx + 6, 0, z + bz + 1));
+      if (!scenery) chunkTramps.push(addTramp(x + bx + 6, 0, z + bz + 1));
       continue;
     }
     if (neighborhood === 1) {
@@ -1950,6 +2575,7 @@ function buildCityChunk(ix, iz) {
       building(bx + 7, bz + 5, 5.5, 7, 6 + random() * 7);
     }
   }
+  if(scenery) return {buildings,wedges,props,parks};
   // Parked cars, benches, flower planters, trees, ice-cream carts and bus stops make the streets lively.
   const carColors = ['#ff5a5f', '#2f80ed', '#ffd23f', '#3ccf91', '#ff9f43', '#a66cff', '#f4f4f4'];
   const car = (cx, cz, alongX) => {
@@ -2097,7 +2723,9 @@ function updateCityVisibility() {
     const nearby = chunk.bounds.distanceToPoint(cityShadowCenter) < 42;
     if (chunk.skyline) chunk.skyline.castShadow = nearby;
     if (chunk.landmarkSkyline) chunk.landmarkSkyline.castShadow = nearby;
-    chunk.group.visible = nearby || cityCameraFrustum.intersectsBox(chunk.bounds);
+    chunk.group.visible = !aerialView && (nearby || cityCameraFrustum.intersectsBox(chunk.bounds));
+    for(const t of chunk.tramps)t.g.visible=!aerialView;
+    if(aerialView)continue;
     for (const f of chunk.floaters || []) { f.g.position.y = f.y + Math.sin(time * 0.6 + f.phase) * 1.5; f.g.rotation.y += 0.002; }
   }
 }
@@ -3051,7 +3679,8 @@ function updatePatBuddy(dt) {
 function updateFollower(f, dt) {
   if (f.skip()) { if (f.m) { scene.remove(f.m.root); f.m = null; } if (f.bubble) f.bubble.visible = false; return; }
   const pp = P.pos;
-  if (!f.m) {
+  const arriving = !f.m;
+  if (arriving) {
     f.m = f.build(); scene.add(f.m.root);
     f.pos.copy(pp);
     if (!f.ground && !f.bubble) { f.bubble = new THREE.Mesh(new THREE.SphereGeometry(1.25, 22, 16), new THREE.MeshPhongMaterial({ color: 0xffd0e6, transparent: true, opacity: 0.22, shininess: 160, depthWrite: false })); scene.add(f.bubble); }
@@ -3060,13 +3689,13 @@ function updateFollower(f, dt) {
   f.m.root.scale.setScalar(sc);
   // Offsets grow with the player's size and the follower's own size.
   const unit = 2.2 + Math.max(0, P.r - 0.6) + (f.ground ? 0 : sc * 0.6);
-  const side = f.side * unit, back = f.back * unit + (f.ground ? 0 : 2);
+  const side = f.side * unit, back = f.back * unit + (f.ground ? 0 : 2) + racer.velocity*0.18;
   const goal = new THREE.Vector3(pp.x - Math.sin(P.yaw) * back - Math.cos(P.yaw) * side, f.ground ? 0 : pp.y,
     pp.z - Math.cos(P.yaw) * back + Math.sin(P.yaw) * side);
-  if (f.pos.distanceTo(goal) > 30 + unit * 2) f.pos.copy(goal);
+  if (arriving || f.pos.distanceTo(goal) > 30 + unit * 2) f.pos.copy(goal);
   const xBefore = f.pos.x, yBefore = f.pos.y, zBefore = f.pos.z;
   const dv = goal.clone().sub(f.pos), dist = dv.length();
-  const spd = dist > 4 ? 24 : dist > 0.8 ? (f.ground ? 8 : 12) : 0;
+  const spd = dist > 4 ? Math.max(24, racer.velocity*1.12) : dist > 0.8 ? (f.ground ? 8 : 12) : 0;
   const moving = spd > 0 && dist > 0.05;
   if (moving) { f.pos.addScaledVector(dv.normalize(), Math.min(dist, spd * dt)); f.yaw = lerpAngle(f.yaw, Math.atan2(dv.x, dv.z), Math.min(1, dt * 10)); }
   else f.yaw = lerpAngle(f.yaw, f.ground ? P.yaw : Math.atan2(pp.x - f.pos.x, pp.z - f.pos.z), dt * 4);
@@ -3238,7 +3867,7 @@ function updateBuddy(dt) {
   const pp = P.pos;
   const budScale = BUDDY_HEIGHT[BUD.kind] / BUD.m.h * buddyGrow();
   BUD.m.root.scale.setScalar(budScale);
-  if (BUD.pos.distanceTo(pp) > 24 + Math.max(0, P.r - 0.6) * 3) BUD.pos.copy(pp);
+  if (BUD.pos.distanceTo(pp) > 24 + racer.velocity*0.4 + Math.max(0, P.r - 0.6) * 3) BUD.pos.copy(pp);
   BUD.cheerT = Math.max(0, BUD.cheerT - dt);
   BUD.sayT -= dt;
   if (BUD.target && BUD.target.done()) {
@@ -3288,13 +3917,13 @@ function updateBuddy(dt) {
     const fraction = distance > 6 ? 6 / distance : 1;
     goal = new THREE.Vector3(pp.x + dx * fraction, pp.y, pp.z + dz * fraction);
   } else {
-    const extra = Math.max(0, P.r - 0.6) + budScale * 0.6, side = 2.2 + extra, back = 2 + extra;
+    const extra = Math.max(0, P.r - 0.6) + budScale * 0.6, side = 2.2 + extra, back = 2 + extra + racer.velocity*0.18;
     goal = new THREE.Vector3(pp.x - Math.sin(P.yaw) * back + Math.cos(P.yaw) * side, pp.y,
       pp.z - Math.cos(P.yaw) * back - Math.sin(P.yaw) * side);
   }
   const xBefore = BUD.pos.x, yBefore = BUD.pos.y, zBefore = BUD.pos.z;
   const dv = goal.clone().sub(BUD.pos), dist = dv.length();
-  const spd = (tgt || tgtSet) ? 15 : dist > 4 ? 24 : dist > (BUD.step ? 0.3 : 0.8) ? 13 : 0;
+  const spd = (tgt || tgtSet) ? 15 : dist > 4 ? Math.max(24,racer.velocity*1.12) : dist > (BUD.step ? 0.3 : 0.8) ? 13 : 0;
   const moving = spd > 0 && dist > 0.05;
   BUD.waitT = BUD.step && !moving ? BUD.waitT + dt : 0;
   if (moving) { BUD.pos.addScaledVector(dv.normalize(), Math.min(dist, spd * dt)); BUD.yaw = lerpAngle(BUD.yaw, Math.atan2(dv.x, dv.z), Math.min(1, dt * 10)); }
@@ -3326,14 +3955,17 @@ function setCharacter(i, keepPos) {
   clearWebZip();
   const old = P.m; if (old) scene.remove(old.root);
   P.ci = (i + CHARS.length) % CHARS.length; P.c = CHARS[P.ci]; P.armor = 0;
-  P.grow = 0; P.growAnim = null; P.growScale = 1; superAura.visible = false;
+  P.grow = 0; P.growAnim = null; P.growScale = 1; superAura.visible = titanScan.visible = false;
   P.m = P.c.build(); scene.add(P.m.root);
+  racer.charge=racer.velocity=0;
+  if(P.c.id==='sonic')setSonicForm(!started ? requestedForm : 0,false);
   P.r = P.m.r; P.h = P.m.h;
   applyBaseGrow();
   setupBuddy();
   refreshPlayerArmor();
   if (old) { burstSparkle(P.pos.x, P.pos.y + 1.2, P.pos.z, 30); sfx(660, 0.15, 'triangle', 0.06, 400); }
   updateCamDist();
+  if (old) camTarget.set(P.pos.x,P.pos.y+P.h*0.75,P.pos.z);
 }
 const ARMOR_NAMES = ['טוני סטארק','איירון מן','הלק באסטר'];
 const ARMOR_ACTIONS = ['להרכיב איירון מן','להרכיב הלק באסטר','להסיר את השריון'];
@@ -3345,7 +3977,16 @@ const canPushHeavy = () => P.c.strong || isHulkbuster();
 // Each press makes the Hulkbuster bigger; the last size is the golden Super Hulkbuster.
 // Hulkbuster grows to a real giant; the Green Giant, Mr. Krabs, Patrick and SpongeBob grow a little with X.
 const GROW_SETS = {
-  hulk: { sizes: [1.5, 3, 8, 16, 30], names: ['הלק באסטר', 'הלק באסטר גדול', 'הלק באסטר ענק', 'הלק באסטר בגודל בניין', 'סופר הלק באסטר'], superLast: true },
+  patrick: { sizes:[1,1.35,1.75,8,24,110], titan:'patrick', aura:'#ff87be',
+    names:['פטריק','פטריק גדול','פטריק ענק','פטריק בגובה בית','פטריק מעל העיר','פטריק החזק'],
+    superLabel:'💪 פטריק החזק', superToast:'💪 פטריק החזק!' },
+  venom: { sizes:[1,2,4,9,18,60], names:['ונום','ונום גדול','ונום ענק','ונום בגובה בניין','ונום בשמיים','מגה ונום'],
+    aura:'#83faff', superToast:'⚡ מגה ונום! פי 60 ⚡' },
+  sponge: { sizes:[1,1.35,1.75,8,24,110], titan:'sponge', aura:'#73ffff',
+    names:['בובספוג','בובספוג גדול','בובספוג ענק','גדול כמו בית','גבוה מעל העיר','סופר מגה בובספוג'],
+    superLabel:'🫧 סופר מגה בובספוג', superToast:'🫧 סופר מגה בובספוג!' },
+  hulk: { sizes: [1.5, 3, 8, 16, 30, 120], names: ['הלק באסטר', 'הלק באסטר גדול', 'הלק באסטר ענק', 'הלק באסטר בגודל בניין', 'סופר הלק באסטר','מגה סופר הלק באסטר'],
+    superLevel:4, titan:'hulk', aura:'#ffab45', superLabel:'⚡ מגה סופר הלק באסטר', superToast:'⚡ מגה סופר הלק באסטר!' },
   small: { sizes: [1, 1.35, 1.75] },
   // Hulk keeps growing until he is as big as the city.
   greenHulk: { sizes: [1, 2, 4, 8, 16, 28], names: ['האלק', 'האלק גדול', 'האלק ענק', 'האלק ענק מאוד', 'האלק בגודל בניין', 'סופר האלק'],
@@ -3393,7 +4034,19 @@ function swapHulkbusterModel(superSuit) {
   P.m.isSuper = !!superSuit;
   applyGrowScale(growSize());
 }
+function toggleTitan(enable) {
+  const old=P.m;
+  const next=enable ? buildTitan(growCfg().titan,old) : old.base;
+  next.root.position.copy(old.root.position);
+  next.root.rotation.y=old.root.rotation.y;
+  next.pose=old.pose;
+  scene.remove(old.root);
+  P.m=next;
+  scene.add(next.root);
+  applyGrowScale(growSize());
+}
 function resetGrow() {
+  if (P.m?.base) toggleTitan(false);
   P.grow = 0; P.growAnim = null; P.growScale = 1; superAura.visible = false;
   if (P.m && P.m.isSuper) swapHulkbusterModel(false);
   if (P.m) { P.m.root.scale.setScalar(1); P.h = P.m.h; P.r = P.m.r; }
@@ -3405,16 +4058,29 @@ function growFits(sc) {
     && P.pos.z+r>s.minZ && P.pos.z-r<s.maxZ
     && P.pos.y+h>s.minY+0.05 && P.pos.y<s.maxY-0.055);
 }
-function growHulkbuster() {
+function growHulkbuster(direction = 1) {
   if (state !== 'play' || !canGrow() || P.assembly || P.growAnim) return;
   const cfg = growCfg(), max = growMax();
-  const next = P.grow >= max ? 0 : P.grow + 1;
+  const next = P.c.resize ? clamp(P.grow + direction, 0, max) : P.grow >= max ? 0 : P.grow + 1;
+  if (next === P.grow) return;
+  if (P.c.resize && next < P.grow && giantWalk() && !growFits(cfg.sizes[next])) {
+    toast('עברו למקום פתוח כדי להקטין את ונום', 2); return;
+  }
   if (next > P.grow && !growFits(cfg.sizes[next])) { toast('כאן צפוף מדי לגדול. צאו למקום פתוח! ✨', 3); return; }
   P.growAnim = { from: growSize(), to: cfg.sizes[next], t: 0, level: next, swapped: false };
-  if (next === 0) {
+  if(cfg.titan && (next===max || P.m.base)) {
+    P.growAnim.titan=true;
+    sfx(next===max?70:480,1.4,'triangle',0.1,next===max?410:-410);
+  }
+  if (P.c.resize && direction < 0) {
+    toast('⬇️ ' + growNameAt(next), 1.2);
+  } else if (next === 0) {
     toast(`${growNameAt(0)} משיל שכבות ומתכווץ... ✨`, 2.6);
-  } else if (next === max && (cfg.superLast || cfg.superToast)) {
-    toast(cfg.superToast || '⭐ סופר הלק באסטר! ⭐', 3);
+  } else if (next === cfg.superLevel) {
+    toast('⭐ סופר הלק באסטר! ⭐', 2); fanfare();
+  } else if (next === max && cfg.superToast) {
+    toast(cfg.superToast, 3);
+    if (P.c.resize) sfx(55,1.35,'triangle',0.13,235);
     fanfare();
   } else {
     toast(`${growNameAt(next)}! ${'⬆️'.repeat(next)}`, 2);
@@ -3497,15 +4163,59 @@ function updateShed(dt) {
     }
   }
 }
+// Sweep the current rig from foot to crown as each tier locks into place.
+const titanScan=new THREE.Group();
+const scanRing=new THREE.Mesh(titanHoop,new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));
+scanRing.rotation.x=PI/2;
+const scanShell=new THREE.Mesh(GEO.sph,new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));
+scanShell.position.y=0.5;
+titanScan.add(scanRing,scanShell);
+titanScan.visible=false;scene.add(titanScan);
+function scanTitan(progress) {
+  const glow=clamp(1-Math.abs(progress-0.16)/0.16,0,1);
+  titanScan.position.copy(P.pos);
+  titanScan.scale.setScalar(P.h);
+  scanShell.scale.setScalar(1.42*glow);
+  scanShell.material.color.set(growCfg().aura);
+  scanShell.material.opacity=glow;
+  scanRing.position.y=progress;
+  scanRing.scale.setScalar(1.2-0.32*progress);
+  scanRing.material.opacity=Math.sin(progress*PI);
+}
 function updateGrow(dt) {
+  titanScan.visible=!!P.growAnim?.titan;
   updateShed(dt);
   const g = P.growAnim;
   if (g) {
     const shrinking = g.to < g.from;
-    g.t = Math.min(1, g.t + dt / (shrinking ? SHRINK_SECONDS : 0.9));
+    g.t = Math.min(1, g.t + dt / (g.titan ? 2.1 : P.c.resize ? (Math.max(g.from,g.to)>18 ? 1.45 : 0.68) : shrinking ? SHRINK_SECONDS : 0.9));
     const k = g.t;
+    if ((P.c.resize || g.titan) && g.level===growMax() && !shrinking && Math.hypot(P.vel.x,P.vel.z)<0.1)
+      P.yaw = lerpAngle(P.yaw,camYaw,1-Math.exp(-dt*5));
     let ease;
-    if (shrinking) {
+    if (g.titan) {
+      ease = k*k*(3-2*k);
+      const progress=shrinking?1-k:k;
+      if(progress>=0.16 && !P.m.base) toggleTitan(true);
+      if(progress<0.16 && P.m.base) {
+        toggleTitan(false);
+        if(P.m.isSuper) swapHulkbusterModel(false);
+      }
+      if(P.m.base) P.m.assemble(clamp((progress-0.16)/0.84,0,1));
+      const stage=Math.floor(progress*5);
+      if (stage!==g.stage) {
+        g.stage=stage;
+        sfx(130+stage*85,0.16,'triangle',0.07,85);
+        showHulkPulse(P.pos.y,growCfg().aura);
+      }
+    } else if (P.c.resize) {
+      ease = k*k*(3-2*k);
+      if (!g.pulse) {
+        g.pulse = true;
+        showHulkPulse(P.pos.y, '#c9ceff');
+        if (shrinking) sfx(660,0.48,'sine',0.07,-440);
+      }
+    } else if (shrinking) {
       // Four steps: shiver, shed a wave of plates, then ease down to the next size.
       const q = Math.min(SHRINK_STEPS - 1e-6, k * SHRINK_STEPS), step = Math.floor(q), f = q - step;
       const local = f < 0.35 ? 0 : (f - 0.35) / 0.65;
@@ -3524,23 +4234,24 @@ function updateGrow(dt) {
       ease = 1 - Math.pow(1 - k, 3) + Math.sin(k * PI) * 0.12;
     }
     applyGrowScale(g.from + (g.to - g.from) * ease);
+    if(g.titan) scanTitan(shrinking?1-k:k);
     if (!g.swapped && k >= (shrinking ? 0.3 : 0.5)) {
       g.swapped = true;
-      const wantSuper = !!growCfg()?.superLast && g.level === growMax();
-      if (wantSuper !== !!P.m.isSuper) swapHulkbusterModel(wantSuper);
+      const wantSuper = growCfg().superLevel === g.level;
+      if (!g.titan && wantSuper !== !!P.m.isSuper) swapHulkbusterModel(wantSuper);
       burstSparkle(P.pos.x, P.pos.y + P.h * 0.5, P.pos.z, wantSuper ? 60 : 30,
         wantSuper ? ['#ffd84a', '#fff4c2', '#ff6b5a', '#ffffff'] : ['#a2efff', '#fff0ab', '#f36b45']);
       showHulkPulse(P.pos.y, wantSuper ? '#ffd84a' : '#9adcf6');
     }
     if (k >= 1) {
       P.m.root.rotation.z = 0;
-      if (shrinking) {
+      if (shrinking && !P.c.resize) {
         burstSparkle(P.pos.x, P.pos.y + P.h * 0.5, P.pos.z, 36, ['#fff4c2', '#a2efff', '#ffd84a', '#ffffff']);
         showHulkPulse(P.pos.y, '#ffd84a');
         [523, 659, 784, 1047].forEach((fq, i) => setTimeout(() => sfx(fq, 0.16, 'triangle', 0.05), i * 90));
       }
       P.grow = g.level; P.growAnim = null; applyGrowScale(g.to);
-      if (P.grow === growMax()) P.celebrate = 1.6;
+      if (P.grow === growMax() || P.grow === growCfg().superLevel) P.celebrate = P.m.base ? 2.1 : 1.6;
       refreshPlayerArmor();
     }
   }
@@ -3550,7 +4261,7 @@ function updateGrow(dt) {
   if (superAura.visible) {
     const sc = growSize();
     superAura.userData.ring.material.color.set(auraColor);
-    superAura.userData.stars[0].material.color.set(P.m.isSuper ? '#fff1a8' : '#e8ffd4');
+    superAura.userData.stars[0].material.color.set(P.m.isSuper ? '#fff1a8' : P.c.resize ? '#96faff' : '#e8ffd4');
     superAura.position.copy(P.pos);
     const ring = superAura.userData.ring;
     ring.scale.setScalar(sc * (1.1 + Math.sin(time * 4) * 0.08));
@@ -3570,7 +4281,15 @@ function refreshGrowButton() {
   if (!show) return;
   const max = growMax(), lvl = P.growAnim ? P.growAnim.level : P.grow || 0;
   const dots = '●'.repeat(lvl) + '○'.repeat(max - lvl);
-  b.innerHTML = (lvl >= max && !P.growAnim ? '⬇️ לחזור לגודל רגיל' : (growCfg().superLast || growCfg().superLabel) && P.grow === max - 1 && !P.growAnim ? (growCfg().superLabel || '⭐ סופר הלק באסטר') : '⬆️ לגדול')
+  if (P.c.resize) {
+    b.textContent = lvl === max ? '⚡ מגה ×60' : lvl === max-1 ? '⚡ להפוך למגה ונום' : '⬆️ לגדול  ' + dots;
+    b.disabled = !!P.growAnim || lvl === max;
+    b.classList.toggle('max',lvl === max);
+    return;
+  }
+  const label = lvl===max ? '⬇️ לחזור לגודל רגיל' : lvl+1===growCfg().superLevel ? '⭐ סופר הלק באסטר' :
+    lvl===max-1 && growCfg().superLabel ? growCfg().superLabel : '⬆️ לגדול';
+  b.innerHTML = label
     + `<span id="growDots">${dots}</span>`;
   b.classList.toggle('max', lvl >= max && !P.growAnim);
   b.disabled = !!P.growAnim || !!P.assembly;
@@ -3579,13 +4298,33 @@ const transformAction = () => P.c.suit ? ARMOR_ACTIONS[P.armor] : P.c.shift === 
 
 function refreshPlayerArmor() {
   const tony = P.c.suit;
+  if(P.c.id==='sonic'){
+    const form=SONIC_FORMS[racer.level], next=SONIC_FORMS[(racer.level+1)%3];
+    $('charName').textContent=form.name;
+    $('charPow').textContent='⚡ '+form.speed+' מ׳ לשנייה • קפיצה כפולה';
+    $('bArmor').classList.add('hidden');
+    refreshGrowButton();
+    $('tAct').textContent=['סופר','היפר','רגיל'][racer.level];
+    if(!touchMode)$('charPow').textContent+= ' • '+actName()+' '+next.name;
+    return;
+  }
+  if(!cosmic.ready)$('tAct').textContent='פעולה';
   $('charName').textContent = canGrow() && P.grow ? growNameAt(P.grow) : tony ? ARMOR_NAMES[P.armor] : P.c.name;
-  $('charPow').textContent = isHulkbuster() && P.grow === growMax() ? '⭐ ענק זהב • 🚀 טס • 💪 הכי חזק' :
+  $('charPow').textContent = P.m.base && P.c.id==='patrick' ? '💥 קפצו כדי להרעיד את העיר' :
+    P.m.base ? (isHulkbuster() ? '🚀 החזיקו קפיצה להפעלת המנועים' : '🫧 קפיצה כפולה וריחוף') :
+    isHulkbuster() && P.grow === growCfg().superLevel ? '⭐ ענק זהב • 🚀 טס • 💪 הכי חזק' :
+    P.c.resize && P.grow === growMax() ? 'צעדים שמרעידים את העיר' :
     canGrow() && P.grow ? '⬆️ גדול יותר • קופץ גבוה יותר' :
     !tony ? P.c.pow : P.armor === 2 ? '🚀 טיסה גבוהה • 💪 כוח' :
     P.armor === 1 ? '🚀 החזיקו קפיצה כדי לטוס' : '⚡ שלוש צורות שריון';
   refreshGrowButton();
   const button = $('bArmor');
+  if (P.c.resize) {
+    button.classList.remove('hidden');
+    button.textContent = '⬇️ להקטין';
+    button.disabled = !P.grow || !!P.growAnim;
+    return;
+  }
   button.classList.toggle('hidden',!tony && !P.c.shift);
   button.textContent = P.assembly ? 'משתנים…' : transformAction();
   button.disabled = !!P.assembly;
@@ -3771,8 +4510,9 @@ function readPad() {
 }
 function readInput() {
   KEYS.forEach(k => prevHeld[k] = held[k]);
-  let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-  let my = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+  const aiming=state==='play' && isHulkbuster() && (keys.KeyR || chest.active);
+  let mx = (keys.KeyD || (!aiming && keys.ArrowRight) ? 1 : 0) - (keys.KeyA || (!aiming && keys.ArrowLeft) ? 1 : 0);
+  let my = (keys.KeyW || (!aiming && keys.ArrowUp) ? 1 : 0) - (keys.KeyS || (!aiming && keys.ArrowDown) ? 1 : 0);
   held.jump = !!(keys.Space || touchHeld.jump);
   held.act = !!(keys.KeyE || keys.KeyJ || keys.KeyF || touchHeld.act);
   held.next = !!(keys.KeyQ || keys.Tab || touchHeld.next);
@@ -3787,7 +4527,7 @@ function readInput() {
     // B grows the Hulkbuster; for everyone else it is an action button like X.
     if (growsWithG()) held.grow = held.grow || gp.bb; else held.act = held.act || gp.bb;
     held.act = held.act || gp.x;
-    held.next = held.next || gp.rb || gp.rt; held.prev = gp.lb || gp.lt;
+    held.next = held.next || gp.rb || (gp.rt && !isHulkbuster()); held.prev = gp.lb || gp.lt;
     camInput -= gp.rx * 1.6; camPitchInput = gp.ry;
     const edge = k => gp[k] && !padPrev[k];
     if (Object.keys(gp).some(k => gp[k] === true && !padPrev[k])) initAudio();
@@ -3811,17 +4551,37 @@ function readInput() {
 const pressed = k => held[k] && !prevHeld[k];
 
 // mouse / touch camera drag
-let drag = null;
+const cameraTouches=new Map();
+let pinchDistance=0;
+const touchSpan=()=>{
+  const [a,b]=cameraTouches.values();
+  return Math.hypot(a.x-b.x,a.y-b.y);
+};
 renderer.domElement.addEventListener('pointerdown', e => {
   initAudio(); if (e.pointerType === 'touch') showTouch();
-  drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  if(cameraTouches.size>=2)return;
+  renderer.domElement.setPointerCapture(e.pointerId);
+  cameraTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(cameraTouches.size===2)pinchDistance=touchSpan();
 });
 addEventListener('pointermove', e => {
-  if (!drag || drag.id !== e.pointerId) return;
-  camYaw -= (e.clientX - drag.x) * 0.006; camPitch = clamp(camPitch + (e.clientY - drag.y) * 0.004, 0.08, 1.15);
-  drag.x = e.clientX; drag.y = e.clientY; lastCamInput = time;
+  const point=cameraTouches.get(e.pointerId);
+  if(!point)return;
+  const dx=e.clientX-point.x,dy=e.clientY-point.y;
+  point.x=e.clientX;point.y=e.clientY;
+  if(cameraTouches.size===2){
+    const span=touchSpan();
+    if(span>10 && pinchDistance>10)camZoom=clamp(camZoom*pinchDistance/span,0.72,1.6);
+    pinchDistance=span;
+  }else{
+    camYaw-=dx*0.006;
+    if(chest.active)chest.pitch=clamp(chest.pitch-dy*0.006,-1.54,1.54);
+    else camPitch=clamp(camPitch+dy*0.004,0.08,1.15);
+  }
+  lastCamInput=time;
 });
-addEventListener('pointerup', e => { if (drag && drag.id === e.pointerId) drag = null; });
+renderer.domElement.addEventListener('lostpointercapture',e=>cameraTouches.delete(e.pointerId));
+addEventListener('blur',()=>cameraTouches.clear());
 renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 renderer.domElement.addEventListener('wheel', e => { camZoom = clamp(camZoom + e.deltaY * 0.002, 0.6, 1.8); }, { passive: true });
 // touch controls
@@ -3837,12 +4597,12 @@ let touchMode = matchMedia('(pointer: coarse)').matches;
   };
   joy.addEventListener('pointermove', joyMove);
   const end = e => { if (e.pointerId !== jid) return; jid = null; knob.style.transform = ''; touchMove.x = touchMove.y = 0; };
-  joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
+  joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end); joy.addEventListener('lostpointercapture',end);
   for (const [id, k] of [['tJump', 'jump'], ['tAct', 'act'], ['tNext', 'next']]) {
     const el = $(id);
     el.addEventListener('pointerdown', e => { e.stopPropagation(); touchHeld[k] = true; latch[k] = true; el.classList.add('on'); el.setPointerCapture(e.pointerId); initAudio(); });
     const up = () => { touchHeld[k] = false; el.classList.remove('on'); };
-    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture',up);
   }
 })();
 
@@ -3851,8 +4611,8 @@ let AC = null;
 const soundSettings = GameTools.audioSettings();
 const padViewer = GameTools.gamepadView([
   ['סטיק שמאלי / חיצים','תנועה'],['סטיק ימני','סיבוב והטיית מצלמה'],['A','קפיצה / טיסה'],
-  ['X','פעולה'],['B','הלק באסטר: לגדול (אחרים: פעולה)'],['Y','בחירת דמות'],['LB / LT · RB / RT','דמות קודמת / הבאה'],
-  ...(freeExplore ? [['View','מפת האי']] : [['View','הדרכה'],['R3','בקשת עזרה']]),
+  ['X','פעולה'],['B','הלק באסטר: לגדול (אחרים: פעולה)'],['Y','בחירת דמות'],['LB / LT · RB','דמות קודמת / הבאה'],['RT','הלק באסטר • החזיקו וכוונו עם הסטיק הימני'],
+  ...(freeExplore ? [['View','מפת העיר']] : [['View','הדרכה'],['R3','בקשת עזרה']]),
   ['Menu','עצירה'],
 ]);
 const MUTED = /[?&]mute\b/.test(location.search);
@@ -4047,7 +4807,202 @@ function updateWebLine() {
   coords.needsUpdate = true;
   line.visible = true;
 }
+// A short, non-colliding light show. Follow the suit's actual hand and chest
+// joints so jumping and flying don't leave the light trails behind.
+const cosmic = { time:4, pose:0, ready:false, effect:null };
+// A held, player-directed light effect. The planet sequence keeps its own timer.
+const chest={active:false,pitch:0,pointer:null,dx:0,dy:0,effect:null};
+function releaseChest(){
+  chest.pointer=null;
+  chest.dx=chest.dy=0;
+  chest.active=false;
+  $('tChest').classList.remove('on');
+  if(chest.effect)chest.effect.group.visible=false;
+}
+const chestButton=$('tChest');
+chestButton.addEventListener('pointerdown',e=>{
+  if(chest.pointer!==null)return;
+  initAudio();
+  chest.pointer=e.pointerId;
+  chest.x=e.clientX;chest.y=e.clientY;
+  chestButton.setPointerCapture(e.pointerId);
+  chestButton.classList.add('on');
+});
+chestButton.addEventListener('pointermove',e=>{
+  if(e.pointerId!==chest.pointer)return;
+  const steer=v=>Math.sign(v)*clamp((Math.abs(v)-5)/42,0,1);
+  chest.dx=steer(e.clientX-chest.x);
+  chest.dy=steer(e.clientY-chest.y);
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture']){
+  chestButton.addEventListener(event,e=>{if(e.pointerId===chest.pointer)releaseChest();});
+}
+addEventListener('blur',releaseChest);
+function updateChestInput(dt){
+  const available=isHulkbuster() && !P.growAnim && !P.assembly && cosmic.time>=3.65;
+  chestButton.classList.toggle('hidden',!available);
+  if(!available || !(keys.KeyR || padPrev.rt || chest.pointer!==null)){
+    if(chest.active || chest.pointer!==null)releaseChest();
+    return;
+  }
+  if(!chest.active){
+    chest.active=true;
+    chest.pitch=0;
+    sfx(190,0.32,'triangle',0.09,610);
+  }
+  const turn=(keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0);
+  const tilt=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0);
+  camYaw+=((camInput+turn)*2.2-chest.dx*2.8)*dt;
+  chest.pitch=clamp(chest.pitch+(tilt-camPitchInput-chest.dy)*dt*1.6,-1.54,1.54);
+  camInput=camPitchInput=0;
+  lastCamInput=time;
+}
+function createChestLight(){
+  const group=new THREE.Group();scene.add(group);
+  const layers=[0xffffff,0xffda55,0xff7825].map((color,i)=>{
+    const layer=new THREE.Mesh(GEO.cyl,new THREE.MeshBasicMaterial({
+      color,fog:false,transparent:true,opacity:[1,0.74,0.21][i],depthWrite:false,
+      blending:i===2?THREE.AdditiveBlending:THREE.NormalBlending
+    }));
+    layer.renderOrder=6-i;
+    group.add(layer);return layer;
+  });
+  const flares=[0xffed91,0xffae37].map(color=>pickupGlow(group,color,0,1));
+  const up=new THREE.Vector3(0,1,0), box=new THREE.Box3(),ray=new THREE.Ray();
+  const point=new THREE.Vector3(),end=new THREE.Vector3(),focus=new THREE.Vector3();
+  const {origin,direction}=ray;
+  function update(d){
+    group.visible=true;
+    const h=P.h,sy=Math.sin(camYaw),cy=Math.cos(camYaw),cp=Math.cos(chest.pitch);
+    P.yaw=P.m.root.rotation.y=camYaw+PI;
+    const core=P.m.emitters?.[0] || P.m.reactorSocket;
+    core.getWorldPosition(origin);
+    direction.set(-sy*cp,Math.sin(chest.pitch),-cy*cp);
+    let length=camera.far*0.84;
+    if(direction.y<0)length=Math.min(length,Math.max(0,-origin.y/direction.y));
+    // Clip the glow to nearby scenery without changing anything in the city.
+    for(const s of solids){
+      box.min.set(s.minX,s.minY,s.minZ);box.max.set(s.maxX,s.maxY,s.maxZ);
+      if(!box.containsPoint(origin) && ray.intersectBox(box,point))length=Math.min(length,origin.distanceTo(point));
+    }
+    ray.at(length,end);
+    const pulse=1+0.1*Math.sin(time*25);
+    layers.forEach((layer,i)=>{
+      layer.position.lerpVectors(origin,end,0.5);
+      layer.quaternion.setFromUnitVectors(up,direction);
+      const w=h*pulse*[0.022,0.047,0.105][i];
+      layer.scale.set(w,length,w);
+    });
+    flares[0].position.copy(origin);
+    flares[1].position.copy(end).addScaledVector(direction,-0.035*h);
+    for(const flare of flares)flare.scale.setScalar(h*pulse*0.54);
+    // Keep both the suit and the beam visible over the right shoulder.
+    const offset=d*Math.min(0.72,camera.aspect*0.55);
+    camera.position.copy(origin).addScaledVector(direction,-d*0.84);
+    camera.position.x+=cy*offset;
+    camera.position.z-=sy*offset;
+    camera.position.y=Math.max(0.6,camera.position.y+d*0.31);
+    camera.lookAt(ray.at(d*0.53,focus));
+  }
+  return {group,update};
+}
+
+function updateCosmic(dt) {
+  const ready=!!P.m.emitters?.length && !P.growAnim && !P.assembly;
+  if(ready!==cosmic.ready){
+    cosmic.ready=ready;
+    if(P.c.id!=='sonic')$('tAct').textContent=ready?'לייזר':'פעולה';
+    $('tAct').classList.toggle('charged',ready);
+  }
+  if(ready && pressed('act') && cosmic.time>=3.6){
+    cosmic.time=0;
+    P.celebrate=0;
+    toastT=0; $('toast').classList.remove('show');
+    sfx(140,0.73,'sine',0.08,790);
+  }
+  if(!ready)cosmic.time=4;
+  const before=cosmic.time;
+  cosmic.time=Math.min(4,before+dt);
+  if(before<0.72 && cosmic.time>=0.72)sfx(660,1.35,'triangle',0.07,-500);
+  if(before<1.12 && cosmic.time>=1.12)sfx(280,1.7,'sine',0.1,-210);
+  cosmic.pose=THREE.MathUtils.smoothstep(cosmic.time,0,0.65)*(1-THREE.MathUtils.smoothstep(cosmic.time,3,3.65));
+}
+function createStarlight(){
+  const group=new THREE.Group();
+  scene.add(group);
+  const basic=(color,extra={})=>new THREE.MeshBasicMaterial({color,fog:false,...extra});
+  const add=(parent,geometry,material)=>{
+    const obj=new THREE.Mesh(geometry,material); parent.add(obj);return obj;
+  };
+  const halo=canvasTex(128,128,g=>{
+    const grad=g.createRadialGradient(64,64,0,64,64,64);
+    grad.addColorStop(0,'#ffffffff');grad.addColorStop(0.14,'#ffffffdc');
+    grad.addColorStop(0.4,'#ffffff50');grad.addColorStop(1,'#ffffff00');
+    g.fillStyle=grad;g.fillRect(0,0,128,128);
+  });
+  function flare(color){
+    const sprite=new THREE.Sprite(new THREE.SpriteMaterial({color,map:halo,fog:false,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+    group.add(sprite);return sprite;
+  }
+  const planet=new THREE.Group();group.add(planet);
+  const bands=canvasTex(256,256,g=>{
+    const grad=g.createLinearGradient(0,0,0,256);
+    ['#342566','#6945c5','#76bcff','#ffd7ad','#f490b9','#7968db','#35206a'].forEach((c,i)=>grad.addColorStop(i/6,c));
+    g.fillStyle=grad;g.fillRect(0,0,256,256);
+    const rng=cityChunkRandom(21,8);
+    for(let i=0;i<56;i++){g.fillStyle=i%2?'#ffffff22':'#251a5426';g.fillRect(0,rng()*256,256,1+rng()*5);}
+  });
+  add(planet,GEO.sph,basic(0xffffff,{map:bands}));
+  for(const [r,w,c] of [[0.63,0.095,0xffe9ba],[0.76,0.025,0xfff8eb],[0.83,0.012,0xffbcdf]]){
+    add(planet,new THREE.RingGeometry(r,r+w,80),basic(c,{side:THREE.DoubleSide})).rotation.x=1.31;
+  }
+  const glint=flare(0xffbb70),planetPoint=new THREE.Vector3();
+  const up=new THREE.Vector3(0,1,0),axis=new THREE.Vector3(),start=new THREE.Vector3(),end=new THREE.Vector3();
+  const trails=[0xffac37,0x35eaff,0x35eaff].map(color=>({
+    spark:flare(color),
+    layers:[0,1,2].map(i=>add(group,GEO.cyl,basic(i?color:0xfffef6,{
+      transparent:true,depthTest:false,depthWrite:false,opacity:[1,0.8,0.19][i],
+      blending:i===2?THREE.AdditiveBlending:THREE.NormalBlending
+    })))
+  }));
+  return {group,update(d){
+    const t=cosmic.time,portrait=camera.aspect<0.92;
+    const depth=d*2.7,span=depth*Math.tan(camera.fov*PI/360);
+    planetPoint.set((portrait?0.46:0.56)*span*camera.aspect,(portrait?0.52:0.47)*span,-depth);
+    camera.localToWorld(planetPoint);
+    planet.position.copy(planetPoint);planet.quaternion.copy(camera.quaternion);planet.rotateZ(0.38);
+    const size=span*Math.min(0.35,camera.aspect*0.48)*cosmic.pose;
+    planet.scale.setScalar(size);
+    glint.position.copy(planetPoint);glint.scale.setScalar(size*2.4);
+    glint.material.opacity=0.6+0.25*Math.sin(t*5);
+    P.m.root.updateMatrixWorld(true);
+    for(let i=0;i<3;i++){
+      const {spark,layers}=trails[i];
+      P.m.emitters[i].getWorldPosition(start);
+      const launch=i===0?1.12:0.72;
+      const strength=THREE.MathUtils.smoothstep(t,0.08,launch)*(1-THREE.MathUtils.smoothstep(t,2.68,3.06));
+      spark.position.copy(start);
+      spark.scale.setScalar(P.h*strength*(i?0.27:0.43)*(1+0.08*Math.sin(t*20)));
+      end.copy(start).lerp(planetPoint,THREE.MathUtils.smoothstep(t,launch,launch+0.45)*0.935);
+      axis.subVectors(end,start);
+      const length=axis.length();
+      if(length>0)axis.normalize();
+      layers.forEach((beam,j)=>{
+        beam.visible=length>0.1 && strength>0;
+        if(!beam.visible)return;
+        beam.position.lerpVectors(start,end,0.5);
+        beam.quaternion.setFromUnitVectors(up,axis);
+        const w=P.h*(i?0.015:0.026)*strength*[1,2.3,5][j];
+        beam.scale.set(w,length,w);
+        beam.renderOrder=5-j;
+      });
+    }
+  }};
+}
+
 function updatePlayer(dt) {
+  updateCosmic(dt);
+  updateChestInput(dt);
   const c = P.c;
   const xBefore = P.pos.x, zBefore = P.pos.z;
   const startedGrounded = P.onGround;
@@ -4057,14 +5012,21 @@ function updatePlayer(dt) {
   let mx = rx * move.x + fx * move.y, mz = rz * move.x + fz * move.y;
   const len = Math.hypot(mx, mz);
   const big = growSize();
-  const spd = (hulk ? 8 : c.speed * (P.armor === 1 ? 1.15 : 1)) * Math.min(2.5, 1 + (big - 1) * 0.1) * (P.flying && c.flyFast ? 1.4 : 1);
+  const sonic=c.id==='sonic';
+  if(sonic && pressed('act'))setSonicForm((racer.level+1)%3);
+  if(sonic){
+    racer.charge=len>0.08?Math.min(1,racer.charge+dt*1.55):0;
+  }
+  const sonicSpeed=cameraRoom?9:12+(SONIC_FORMS[racer.level].speed-12)*racer.charge;
+  const spd = sonic?sonicSpeed:(hulk ? 8 : c.speed * (P.armor === 1 ? 1.15 : 1)) * Math.min(2.5 + megaAmount()*4, 1 + (big - 1) * 0.1) * (P.flying && c.flyFast ? 1.4 : 1);
   const locked = harbor.liftTime > 0 || !!P.assembly;
   P.vel.x = locked ? 0 : mx * spd;
   P.vel.z = locked ? 0 : mz * spd;
   const moving = !locked && len > 0.08;
   if (moving) { P.yaw = lerpAngle(P.yaw, Math.atan2(mx, mz), Math.min(1, dt * 12)); }
+  else if(sonic && racer.flash>0) P.yaw=lerpAngle(P.yaw,camYaw,1-Math.exp(-dt*9));
   // gentle auto-camera behind player while walking
-  if (moving && time - lastCamInput > 1.5 && Math.abs(camInput) < 0.01) camYaw = lerpAngle(camYaw, P.yaw + PI, dt * 0.8 * len);
+  if (moving && !sonic && time - lastCamInput > 1.5 && Math.abs(camInput) < 0.01) camYaw = lerpAngle(camYaw, P.yaw + PI, dt * 0.8 * len);
   if (!locked && pressed('jump')) {
     if (P.onGround) {
       P.vel.y = (hulk ? 12.5 : c.jump) * Math.min(3.5, 1 + (big - 1) * 0.2);
@@ -4085,8 +5047,13 @@ function updatePlayer(dt) {
   if (c.float && held.jump && P.vel.y < -2.5 && !P.onGround) P.vel.y = -2.5;
   if (webZip.target && !locked) propelWebZip(dt);
   const incomingY = P.vel.y;
-  P.prevY = P.pos.y; P.pos.addScaledVector(P.vel, dt);
-  collideWorld(P);
+  // Resolve short steps at Hyper speed so even thin walls still block movement.
+  const steps=sonic?Math.max(1,Math.ceil(Math.hypot(P.vel.x,P.vel.z)*dt/0.39)):1;
+  for(let i=0;i<steps;i++){
+    P.prevY=P.pos.y;
+    P.pos.addScaledVector(P.vel,dt/steps);
+    collideWorld(P);
+  }
   if (!freeExplore) {
     P.pos.x = clamp(P.pos.x, -117, 117); P.pos.z = clamp(P.pos.z, -117, 117);
   }
@@ -4099,7 +5066,7 @@ function updatePlayer(dt) {
     }
   }
   // interactions
-  const it = P.assembly ? null : findInteract();
+  const it = P.assembly || megaAmount()>0.1 ? null : findInteract();
   let hint = '';
   const nextObject = it?.o || null;
   const keepLift = nearbyObject?.id === 'bubbleLift' && harbor.liftTime > 0;
@@ -4112,7 +5079,7 @@ function updatePlayer(dt) {
     const close = Math.hypot(P.pos.x - it.o.x, P.pos.z - it.o.z) < (it.kind === 'silver' ? 3.2 : 2.25) + growExtra();
     nearbyTime = close && it.o === nearbyObject ? nearbyTime + dt : 0;
     const auto = nearbyTime >= 0.25 && !nearbyActivated;
-    const activate = pressed('act') || auto;
+    const activate = (!sonic && pressed('act')) || auto;
     if (it.kind === 'harbor') {
       hint = `התקרבו כדי ${it.o.label}`;
       if (activate) { nearbyActivated = true; it.o.enter(); }
@@ -4129,7 +5096,7 @@ function updatePlayer(dt) {
       if (canPushHeavy()) { hint = 'התקרבו כדי להזיז את הבלוק 💪'; if (activate) pushSilver(it.o); }
       else hint = 'בלוק כסוף כבד! רק דמות חזקה 💪 יכולה להזיז אותו (הלק באסטר, פטריק, הענק הירוק, מארק 34)';
     }
-  } else if ((c.suit || c.shift) && pressed('act')) cycleArmor();
+  } else if (!cosmic.ready && (c.suit || c.shift) && pressed('act')) cycleArmor();
   else if (c.growX && pressed('act')) growHulkbuster();
   else if (c.heartPulse && pressed('act')) heartPulse();
   else if (c.web && !locked && pressed('act')) beginWebZip();
@@ -4145,14 +5112,27 @@ function updatePlayer(dt) {
   if (!hint && freeExplore && !STARK_TOWER.room && P.pos.y < 2 &&
       Math.hypot(P.pos.x - STARK_TOWER.x, P.pos.z - STARK_TOWER.z) < 11)
     hint = 'היכנסו למגדל סטארק דרך הלובי.';
+  if (!hint && c.resize && !P.growAnim && !touchMode)
+    hint = P.grow === growMax() ? '' : P.grow === growMax()-1 ? `⚡ לחצו ${growName()} כדי להפוך למגה ונום` :
+      padOn ? 'B לגדול • X להקטין' : 'G לגדול • E להקטין';
+  if (!hint && growCfg()?.titan && !P.growAnim && !touchMode && P.grow===growMax()-1)
+    hint = `לחצו ${c.growX?actName():growName()} כדי להפוך ל${growNameAt(growMax())}`;
   if (!hint && growsWithG() && !P.growAnim && P.grow < growMax()) hint = `לחצו ${growName()} כדי לגדול ⬆️`;
-  if (!hint && c.growX && !P.growAnim) hint = P.grow >= growMax() ? `לחצו ${actName()} כדי לחזור לגודל רגיל` : `לחצו ${actName()} כדי לגדול ⬆️`;
-  if (!hint && (c.suit || c.shift)) hint = `לחצו ${actName()} כדי ${transformAction()}`;
+  if (!hint && c.growX && !P.growAnim && !P.m.base) hint = P.grow >= growMax() ? `לחצו ${actName()} כדי לחזור לגודל רגיל` : `לחצו ${actName()} כדי לגדול ⬆️`;
+  if(cosmic.ready) {
+    if(!touchMode && cosmic.time>=3.6)hint=`✨ ${actName()} לייזר לחלל`;
+    else hint='';
+  } else if (!hint && (c.suit || c.shift)) hint = `לחצו ${actName()} כדי ${transformAction()}`;
   if (!hint && c.heartPulse) hint = `לחצו ${actName()} לדופק לב משמח 💗`;
   if (!hint && c.web && !webZip.target) hint = `לחצו ${actName()} ליד בניין כדי להימשך לגג`;
-  setHint(hint);
+  if(hulk && !touchMode && !chest.active && !P.growAnim && cosmic.time>=3.65){
+    const aimHelp=padOn?'לייזר חזה • החזיקו RT וכוונו בסטיק הימני':'לייזר חזה • החזיקו R וכוונו בחיצים';
+    hint=aimHelp+(hint?'  |  '+hint:'');
+  }
+  setHint(chest.active ? "" : hint);
   // character switching
-  if (pressed('grow')) growHulkbuster();
+  if (c.resize && pressed('act')) growHulkbuster(-1);
+  else if (pressed('grow')) growHulkbuster();
   updateGrow(dt);
   if (pressed('next')) setCharacter(P.ci + 1, true);
   if (pressed('prev')) setCharacter(P.ci - 1, true);
@@ -4160,6 +5140,10 @@ function updatePlayer(dt) {
   updatePlaygrounds(dt);
   updateTowerView(dt);
   updateAssembly(dt);
+  if(P.m.base && P.c.id==='patrick' && !startedGrounded && P.onGround && incomingY < -5){
+    sfx(135,0.36,'triangle',0.1,-95);
+    burstSparkle(P.pos.x,2,P.pos.z,36,['#ff87be','#fff3ad','#c1ff61']);
+  }
   if ((hulk || c.id === 'greenHulk') && !startedGrounded && P.onGround && incomingY < -5) {
     showHulkPulse(P.pos.y,hulk?'#9adcf6':'#a5ed74');
     if (c.id === 'greenHulk') burstSparkle(P.pos.x, P.pos.y + 0.12, P.pos.z, 12, ['#b8f982', '#ffe6a5', '#70c96a']);
@@ -4173,14 +5157,18 @@ function updatePlayer(dt) {
   }
   // model
   const m = P.m;
-  m.root.position.copy(P.pos); m.root.rotation.y = P.yaw;
+  if(!m.emitters?.length || P.growAnim)cosmic.pose=0;
+  m.root.position.copy(P.pos);
+  m.root.rotation.y = lerpAngle(P.yaw,camYaw+0.58,cosmic.pose);
   P.celebrate = Math.max(0, P.celebrate - dt);
   animateCharacter(m, dt, {
-    speed: velocity, ground: P.onGround, vy: P.vel.y, flight: P.flying && canFly(),
+    speed: velocity / (1 + megaAmount()*11), ground: P.onGround, vy: P.vel.y, flight: P.flying && canFly(),
     pointing: !!webZip.target,
     float: P.c.float && held.jump && P.vel.y < 0,
     building: !!pile && pile.progress > 0, cheer: P.celebrate > 0 && P.onGround && velocity < 1,
   });
+  racer.velocity+=((P.c.id==='sonic'?Math.min(95,velocity):0)-racer.velocity)*(1-Math.exp(-dt*7));
+  speedRibbon.update(dt,velocity);
   updateWebLine();
   $('fuelWrap').style.visibility = canFly() ? 'visible' : 'hidden'; $('fuel').style.width = P.fuel + '%';
 }
@@ -4299,7 +5287,8 @@ const buddyBubbleAnchor = new THREE.Vector3();
 function updateBuddyBubble() {
   const bubble = $('bubble2');
   const marker = $('buddyFollowMark');
-  const showSpeech = BUD.sayT > 0;
+  const showSpeech = BUD.sayT > 0 && !cosmic.pose && !chest.active && racer.velocity<15;
+  $('toast').classList.toggle('giant-size', giantWalk());
   if (state !== 'play' || !BUD.m || P.assembly || (!showSpeech && !BUD.target)) {
     bubble.classList.add('hidden');
     marker.classList.add('hidden');
@@ -4309,7 +5298,7 @@ function updateBuddyBubble() {
   const x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight;
   const margin = Math.min(145, innerWidth * 0.44);
   const narrow = innerWidth <= 510 && innerHeight > innerWidth;
-  const roomDock = freeExplore && !!cameraRoom;
+  const roomDock = freeExplore && (P.c.id==='sonic' || touchMode || !!cameraRoom || giantWalk());
   const docked = roomDock || Math.abs(v.z) > 1 || x < margin || x > innerWidth - margin ||
     y < (narrow ? innerHeight * 0.64 : Math.min(260, innerHeight * 0.44)) || y > innerHeight * 0.73;
   const showMarker = BUD.target && (!showSpeech || docked) && Math.abs(v.z) <= 1
@@ -4334,7 +5323,7 @@ function updateBuddyBubble() {
 function updateBubble() {
   const b = $('bubble');
   const gi = giants.filter(g => g.speechT > 0).sort((a, c) => Math.hypot(P.pos.x - a.x, P.pos.z - a.z) - Math.hypot(P.pos.x - c.x, P.pos.z - c.z))[0];
-  if (!gi || state !== 'play') { b.style.display = 'none'; return; }
+  if (!gi || state !== 'play' || megaAmount()>0.1) { b.style.display = 'none'; return; }
   const v = new THREE.Vector3(gi.x, 10.5, gi.z).project(camera);
   if (v.z > 1) { b.style.display = 'none'; return; }
   b.style.display = 'block'; b.textContent = gi.speech;
@@ -4389,42 +5378,219 @@ function updateCutawayWalls(room) {
     }
   }
 }
+// The horizon is scenery only. Keep the playable city and its collision budget unchanged.
+function megaAmount() {
+  const cfg=growCfg();
+  if (!cfg?.titan && !P.c.resize) return 0;
+  const last=cfg.sizes.length-1, start=cfg.sizes[last-1];
+  return clamp((growSize()-start)/(cfg.sizes[last]-start),0,1);
+}
+// A camera-centred dome keeps the sunrise at a fixed compass bearing.
+const dawnHaze = new THREE.Color('#ffdeb9');
+function makeMorningSky() {
+  const texture=canvasTex(2048,1024,(g,w,h)=>{
+    const gradient=g.createLinearGradient(0,230,0,513);
+    for(const [height,color] of [[0,'#4068b1'],[0.46,'#77b6e4'],[0.69,'#b5c6eb'],
+      [0.81,'#ffbcb6'],[0.93,'#ffcc9b'],[1,'#ffdeb9']]) gradient.addColorStop(height,color);
+    g.fillStyle=gradient;g.fillRect(0,0,w,h);
+    const x=1463,y=462;
+    const halo=g.createRadialGradient(x,y,14,x,y,170);
+    halo.addColorStop(0,'#fff9c3');halo.addColorStop(0.32,'#ffde99a8');halo.addColorStop(1,'#ffb69400');
+    g.fillStyle=halo;g.fillRect(x-170,0,340,h);
+    const mist=g.createLinearGradient(0,480,0,535);
+    mist.addColorStop(0,'#ffdeb900');mist.addColorStop(1,'#ffdeb9');
+    g.fillStyle=mist;g.fillRect(0,480,w,h-480);
+    g.fillStyle='#fffef0';g.beginPath();g.arc(x,y,17,0,2*PI);g.fill();
+    const random=cityChunkRandom(12,8);
+    // Wind-stretched clouds with warm light underneath.
+    for(let i=0;i<64;i++){
+      const cx=60+random()*(w-120),cy=354+random()*137;
+      const span=10+random()*44;
+      if(Math.abs(cx-x)<span+18 && Math.abs(cy-y)<21)continue;
+      const tint=g.createLinearGradient(0,cy-6,0,cy+4);
+      tint.addColorStop(0,'#fff9eb38');tint.addColorStop(0.63,'#fff3de86');tint.addColorStop(1,'#ffb89b55');
+      g.fillStyle=tint;g.beginPath();
+      for(let j=-2;j<=2;j++){
+        const px=cx+j*span*0.31,py=cy-random()*3;
+        g.moveTo(px,py);
+        g.ellipse(px,py,span*0.39,1.1+random()*4,0,0,2*PI);
+      }
+      g.fill();
+    }
+  });
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(1,80,44),
+    new THREE.MeshBasicMaterial({map:texture,fog:false,side:THREE.BackSide,depthWrite:false}));
+  dome.renderOrder=-10;
+  scene.add(dome);
+  return dome;
+}
+
+// At giant scale the camera can be a kilometre behind the hero. Fade the
+// outskirts around the hero on the ground, including at steep camera angles.
+const cityFocus=new THREE.Vector4();
+function cityMaterial(options) {
+  const material=new THREE.MeshPhongMaterial(options);
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.cityFocus={value:cityFocus};
+    shader.vertexShader='uniform vec4 cityFocus;\n'+shader.vertexShader.replace('#include <fog_vertex>',`
+      #include <fog_vertex>
+      #ifdef USE_FOG
+        vec3 delta = mvPosition.xyz - (viewMatrix * vec4(cityFocus.x,0.,cityFocus.y,1.)).xyz;
+        float radius = length(vec2(dot(delta,viewMatrix[0].xyz),dot(delta,viewMatrix[2].xyz)));
+        fogDepth = mix(fogDepth,cityFocus.z + radius,cityFocus.w);
+      #endif`);
+  };
+  return material;
+}
+let panorama, aerialView=false;
+function makePanorama() {
+  const group=new THREE.Group();
+  scene.add(group);
+  const assets=outerCityAssets, cache=new Map();
+  const matrix=new THREE.Matrix4(), tint=new THREE.Color();
+  // Grow batches only when needed. Reuse both the buffers and overlapping
+  // plans as the player crosses blocks; no off-screen physics or pickups.
+  function batch(geometry,material){
+    let mesh;
+    const pieces=[];
+    return {
+      add(x,z,p){pieces.push(x,z,p);},
+      flush(){
+        const n=pieces.length/3;
+        if(!mesh || mesh.instanceMatrix.count<n){
+          if(mesh){group.remove(mesh);mesh.dispose();}
+          mesh=new THREE.InstancedMesh(geometry,material,THREE.MathUtils.ceilPowerOfTwo(Math.max(1,n)));
+          mesh.frustumCulled=false;
+          group.add(mesh);
+        }
+        mesh.count=n;
+        for(let i=0;i<n;i++){
+          const x=pieces[3*i],z=pieces[3*i+1],p=pieces[3*i+2];
+          if(p){
+            matrix.makeScale(p.w,p.h,p.d).setPosition(x+p.x,p.y,z+p.z);
+            mesh.setColorAt(i,tint.set(p.color));
+          }else matrix.makeRotationX(-PI/2).setPosition(x+30,0.018,z+30);
+          mesh.setMatrixAt(i,matrix);
+        }
+        mesh.instanceMatrix.needsUpdate=true;
+        if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+        pieces.length=0;
+      }
+    };
+  }
+  const streets=batch(assets.pavement,assets.street), towers=batch(assets.facadeBox,assets.facade);
+  const wedges=batch(assets.wedge,assets.facade), props=batch(GEO.box,assets.props);
+  function rebuild(radius){
+    const keep=new Set();
+    for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){
+      if(dx*dx+dz*dz>(radius+1)**2)continue;
+      const ix=cityChunkX+dx,iz=cityChunkZ+dz,key=ix+','+iz;
+      if(isIslandChunk(ix,iz)||(!aerialView && cityChunks.has(key)))continue;
+      keep.add(key);
+      if(!cache.has(key)) cache.set(key,buildCityChunk(ix,iz,true));
+      const plan=cache.get(key),x=ix*CITY_CHUNK,z=iz*CITY_CHUNK;
+      streets.add(x,z,null);
+      for(const p of plan.buildings)towers.add(x,z,p);
+      for(const p of plan.wedges)wedges.add(x,z,p);
+      const distant=dx*dx+dz*dz>64;
+      for(const p of plan.props)if(!distant || p.w*p.d>250 || p.h>5)props.add(x,z,p);
+    }
+    for(const key of cache.keys())if(!keep.has(key))cache.delete(key);
+    for(const b of [streets,towers,wedges,props])b.flush();
+  }
+  const ripple = new THREE.Mesh(new THREE.RingGeometry(0.97,1,80),
+    new THREE.MeshBasicMaterial({color:0x9ffaff,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+  ripple.rotation.x=-PI/2;group.add(ripple);
+  let lastX,lastZ,lastRadius,lastAerial,step=-1,age=1,slam=false;
+  return {group,update(amount,dt,radius){
+    group.visible=radius>0;
+    if(!group.visible){step=-1;age=1;return;}
+    if(lastX!==cityChunkX || lastZ!==cityChunkZ || radius!==lastRadius || lastAerial!==aerialView){
+      lastAerial=aerialView;
+      rebuild(radius); lastX=cityChunkX;lastZ=cityChunkZ;lastRadius=radius;
+    }
+    ripple.visible=amount>0;
+    if(!ripple.visible){step=-1;age=1;return;}
+    const beat=Math.floor(((P.m.pose?.phase || 0)+PI/2)/PI)%2;
+    if(amount>0.94 && P.onGround && (step<0 || (P.m.pose?.gait>0.3 && beat!==step))){
+      slam=P.c.id==='patrick' && step<0;
+      ripple.material.color.set(P.c.id==='patrick'?'#ff87be':'#9ffaff');
+      step=beat;age=0;ripple.position.set(P.pos.x,1.5,P.pos.z);
+    }
+    if(!P.onGround) step=-1;
+    age=Math.min(1,age+dt*1.5);
+    ripple.scale.setScalar(P.r*(1+age*(slam?6:3.6)));
+    ripple.material.opacity=amount*(1-age)*0.94;
+  }};
+}
+
+
 function updateCamera(dt) {
-  const outer = freeExplore && outsideIsland(P.pos.x, P.pos.z);
-  const coastal = outer ? 0 : clamp((-P.pos.x - 23) / 37, 0, 1);
-  scene.background.copy(islandSky).lerp(shoreColor, coastal);
-  scene.fog.color.copy(scene.background);
-  if (freeExplore) {
-    scene.fog.far = compactDisplay ? 116 : 167;
-    scene.fog.near = outer ? 54 : 74;
-    // When the hero is a giant the camera is far away; push the fog back so the giant stays clear.
-    const giantFog = Math.max(0, camDist - 30);
-    scene.fog.near += giantFog * 1.6; scene.fog.far += giantFog * 1.9;
-    const wantFar = Math.max(500, scene.fog.far + 40);
-    if (camera.far !== wantFar) { camera.far = wantFar; camera.updateProjectionMatrix(); }
+  const mega=megaAmount();
+  if(!freeExplore) {
+    scene.background.copy(islandSky).lerp(shoreColor,clamp((-P.pos.x-23)/37,0,1));
+    scene.fog.color.copy(scene.background);
   }
   if (Math.abs(camInput) > 0.01) { camYaw += camInput * dt * 2.2; lastCamInput = time; }
   if (Math.abs(camPitchInput) > 0.01) { camPitch = clamp(camPitch + camPitchInput * dt * 1.4, 0.08, 1.15); lastCamInput = time; }
-  const room = TOWER.room || STARK_TOWER.room || indoorRooms.find(room => room.inside) || null;
+  const room = giantWalk() ? null : TOWER.room || STARK_TOWER.room || indoorRooms.find(room => room.inside) || null;
   indoorView += ((room ? 1 : 0) - indoorView) * (1 - Math.exp(-dt * 7));
   const portrait = camera.aspect < 0.92;
-  indoorTarget.set(P.pos.x, P.pos.y + P.h * 0.75, P.pos.z);
+  indoorTarget.set(P.pos.x, P.pos.y + P.h * (0.75-0.16*mega), P.pos.z);
   if (room) {
     const blend = 0.49 * indoorView;
     indoorTarget.x = THREE.MathUtils.lerp(indoorTarget.x, room.x, blend);
     indoorTarget.y = THREE.MathUtils.lerp(indoorTarget.y, room.y + 1.15, blend);
     indoorTarget.z = THREE.MathUtils.lerp(indoorTarget.z, room.z, blend);
   }
-  camTarget.lerp(indoorTarget, 1 - Math.exp(-dt * 10));
-  const pitch = THREE.MathUtils.lerp(camPitch, clamp(camPitch + 0.53, 0.78, 1.10), indoorView);
+  const dash=racer.velocity/95;
+  if(P.c.id==='sonic' && !room){
+    indoorTarget.x+=P.vel.x*0.034;
+    indoorTarget.z+=P.vel.z*0.034;
+  }
+  camTarget.lerp(indoorTarget, 1-Math.exp(-dt*(10+dash*34)));
+  const pitch = THREE.MathUtils.lerp(THREE.MathUtils.lerp(camPitch,0.045,cosmic.pose), clamp(camPitch + 0.53, 0.78, 1.10), indoorView);
   const roomSpan = room ? Math.max(room.halfX, room.halfZ) : 6.45;
   const wideDistance = (6 + roomSpan * 1.27) * (portrait ? 1.11 : 1) * clamp(camZoom, 0.87, 1.2);
-  const d = THREE.MathUtils.lerp(camDist * camZoom, wideDistance, indoorView);
-  const fov = THREE.MathUtils.lerp(58, portrait ? 72 : 64, indoorView);
+  const framing = clamp((0.74+(growCfg()?.titan?0.09*mega:0))/camera.aspect,1,2.8);
+  const fit = (P.c.resize || growCfg()?.titan) ? clamp((growSize()-2)/14,0,1) : 0;
+  const zoom = THREE.MathUtils.lerp(camZoom,framing*clamp(camZoom,0.95,1.25),fit);
+  const d = THREE.MathUtils.lerp(camDist*zoom*(1+dash*0.45+cosmic.pose*(portrait?0.25:0.22)), wideDistance, indoorView);
+  let radius=0;
+  if(freeExplore){
+    aerialView = d > (aerialView ? 112 : 135);
+    const reach=Math.max(compactDisplay?8:11,Math.min(19,camDist*zoom/70));
+    const high=THREE.MathUtils.smoothstep(d,23,195);
+    const range=THREE.MathUtils.lerp(compactDisplay?112:165,(reach-0.6)*CITY_CHUNK,high);
+    scene.fog.near=THREE.MathUtils.lerp(48,d+range*0.28,high);
+    scene.fog.far=d+range;
+    cityFocus.set(P.pos.x,P.pos.z,d,THREE.MathUtils.smoothstep(d,14,60));
+    radius=Math.ceil(range/CITY_CHUNK)+1;
+    if(d<16)radius=0;
+    if(radius && !panorama)panorama=makePanorama();
+    const far=cosmic.pose>0?Math.max(2500,d*5):Math.max(500,Math.ceil((d+range+170)/250)*250);
+    if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix();}
+  }
+  const fov = THREE.MathUtils.lerp((portrait ? 64 : 58)+dash*13, portrait ? 72 : 64, indoorView);
   if (Math.abs(camera.fov - fov) > 0.025) { camera.fov = fov; camera.updateProjectionMatrix(); }
   camera.position.set(camTarget.x + Math.sin(camYaw) * Math.cos(pitch) * d, camTarget.y + Math.sin(pitch) * d, camTarget.z + Math.cos(camYaw) * Math.cos(pitch) * d);
   if (camera.position.y < 0.6) camera.position.y = 0.6;
   camera.lookAt(camTarget);
+  if(cosmic.pose>0){
+    camera.translateX(d*Math.min(0.27,0.14*camera.aspect)*cosmic.pose);
+    camera.translateY(d*(portrait?0.086:0.06)*cosmic.pose);
+    if(!cosmic.effect)cosmic.effect=createStarlight();
+  }
+  if(cosmic.effect){
+    cosmic.effect.group.visible=cosmic.pose>0;
+    if(cosmic.pose>0)cosmic.effect.update(d);
+  }
+  if(chest.active && (!isHulkbuster() || P.growAnim || P.assembly))releaseChest();
+  if(chest.active){
+    if(!chest.effect)chest.effect=createChestLight();
+    chest.effect.update(d);
+  }
+  panorama?.update(mega,dt,radius);
   camera.updateMatrixWorld();
   roomFill.intensity = indoorView * 0.26;
   updateCutawayWalls(room);
@@ -4534,7 +5700,7 @@ function drawMini(canvas = mini) {
 }
 
 // ---------------------------------------------------------------- save / load
-const SAVE_KEY = freeExplore ? 'redGiantExplore.v1' : 'redGiantWorld.v1';
+const SAVE_KEY = freeExplore ? 'freeRoamExplore.v1' : 'freeRoamMissions.v1';
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (!d) return;
@@ -4567,6 +5733,7 @@ function setFocus(i) { const f = focusables(); f.forEach(e => e.classList.remove
   } }
 let keyUsed = false;
 function show(name) {
+  if(name!=='play')releaseChest();
   ['menu', 'pick', 'pause', 'win', 'mapMenu'].forEach(n => $(n).classList.toggle('hidden', n !== name));
   $('hud').classList.toggle('hidden', !(name === 'play'));
   $('touch').classList.toggle('hidden', !(name === 'play' && touchMode));
@@ -4595,6 +5762,7 @@ function openExploreMap() {
 function travelToPlace({ x, z, yaw }) {
   clearAssembly();
   clearWebZip();
+  racer.charge=racer.velocity=0;
   P.pos.set(x, 0, z); P.vel.set(0, 0, 0); P.prevY = 0;
   P.onGround = P.wasGround = true; P.flying = false; P.jumps = 1;
   camYaw = yaw; P.yaw = yaw + PI;
@@ -4614,15 +5782,15 @@ function travelToPlace({ x, z, yaw }) {
 }
 function configureFreeExplore() {
   document.body.classList.add('free-explore');
-  document.title = $('menuTitle').textContent = 'טיול חופשי באי';
+  document.title = $('menuTitle').textContent = 'טיול חופשי בעיר';
   $('exploreIntro').classList.remove('hidden');
   $('bMap').classList.remove('hidden');
   $('bReset').classList.add('hidden');
   $('bReset').classList.remove('focusable');
   $('bExploreHome').classList.remove('hidden');
   $('bExploreHome').classList.add('focusable');
-  for (const el of document.querySelectorAll('[data-mode-keyboard]')) el.textContent = ' • H למפת האי';
-  for (const el of document.querySelectorAll('[data-mode-gamepad]')) el.textContent = ' • כפתור התצוגה למפת האי';
+  for (const el of document.querySelectorAll('[data-mode-keyboard]')) el.textContent = ' • בהלק באסטר החזיקו R וכוונו את לייזר החזה בחיצים או בגרירת העכבר • E לשינוי הצורה של סוניק • H למפת העיר';
+  for (const el of document.querySelectorAll('[data-mode-gamepad]')) el.textContent = ' • בהלק באסטר החזיקו RT וכוונו בסטיק הימני • X לשינוי הצורה של סוניק • כפתור התצוגה למפת העיר';
   const list = $('explorePlaces');
   for (const place of explorePlaces) {
     const button = document.createElement('button');
@@ -4639,7 +5807,8 @@ function startPlay() {
   if (!started) {
     started = true;
     if (freeExplore) {
-      travelToPlace(CITY.plaza);
+      travelToPlace(P.c.id==='sonic'?{x:90,z:-150,yaw:0}:CITY.plaza);
+      if(P.c.id==='sonic')P.yaw=camYaw;
       camPitch = 0.15;
     }
     if (BUD.guide) setBuddyTarget(findBuddyTarget());
@@ -4691,8 +5860,8 @@ $('bKeep').onclick = () => show('play');
 $('bSwap').onclick = openPick;
 $('bGuide').onclick = toggleBuddyGuide;
 $('bAskBuddy').onclick = askBuddy;
-$('bArmor').onclick = cycleArmor;
-$('bGrow').onclick = growHulkbuster;
+$('bArmor').onclick = () => P.c.resize ? growHulkbuster(-1) : cycleArmor();
+$('bGrow').onclick = () => growHulkbuster();
 $('bPause').onclick = () => onKey('Escape');
 $('bMap').onclick = openExploreMap;
 $('bMapBack').onclick = () => show('play');
@@ -4707,7 +5876,9 @@ function makePortraits() {
   const rim = new THREE.DirectionalLight(0x91d7ff, 0.72); rim.position.set(-2, 2, -2); sc.add(rim);
   const cam = new THREE.PerspectiveCamera(30, 0.9, 0.1, 100);
   for (const c of CHARS) {
-    const m = c.build(); m.root.rotation.y = c.id === 'hulk' ? 0.38 : 0.29; sc.add(m.root);
+    const m = c.build();
+    if (c.id === 'venom') m.elbows.forEach(elbow => elbow.rotation.x = -0.55);
+    m.root.rotation.y = c.id === 'hulk' ? 0.38 : 0.29; sc.add(m.root);
     const distance = c.id === 'hulk' ? m.h * 2.28 + 0.91 : m.h * 2.12 + 0.91;
     cam.position.set(0, m.h * 0.55, distance); cam.lookAt(0, m.h * 0.5, 0);
     r.render(sc, cam); c.portrait = r.domElement.toDataURL(); sc.remove(m.root);
@@ -4718,8 +5889,17 @@ function makePortraits() {
 // =====================================================================
 //  BOOT + LOOP
 // =====================================================================
-if (freeExplore) configureFreeExplore();
+const morningSky=freeExplore ? makeMorningSky() : null;
+if(freeExplore){
+  scene.fog.color.copy(dawnHaze);
+  scene.background.copy(dawnHaze);
+  configureFreeExplore();
+}
 load();
+const requestedHero = new URLSearchParams(location.search).get('hero');
+const requestedForm = Math.max(0,['normal','super','hyper'].indexOf(new URLSearchParams(location.search).get('form')));
+if (freeExplore && ['venom','sponge','hulk','patrick','sonic'].includes(requestedHero))
+  P.ci = CHARS.findIndex(c => c.id === requestedHero);
 buildWorld();
 // re-apply saved giant progress
 for (const gi of giants) {
@@ -4764,9 +5944,14 @@ function frame(now) {
   }
   updateBubble(); updateBuddyBubble();
   if (freeExplore) updateCityVisibility();
-  if (compactDisplay && now >= nextShadow) {
+  if (compactDisplay && !aerialView && now >= nextShadow) {
     renderer.shadowMap.needsUpdate = true;
     nextShadow = now + 65;
+  }
+  if(compactDisplay) renderer.shadowMap.enabled=!aerialView;
+  if(morningSky){
+    morningSky.position.copy(camera.position);
+    morningSky.scale.setScalar(camera.far*0.94);
   }
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
