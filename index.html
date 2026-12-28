@@ -3,74 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f7f3e5">
-<link rel="icon" href="data:,">
 <title>המשחקים של גיא</title>
-<style>
-  *{box-sizing:border-box}
-  :root{color-scheme:light;--paper:#f7f3e5;--ink:#182e29}
-  body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,"Segoe UI",sans-serif}
-  main{max-width:1190px;margin:auto;padding:clamp(24px,6vw,88px) clamp(18px,5vw,54px)}
-  .masthead{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:27px;border-bottom:2px solid var(--ink);padding-bottom:20px}
-  h1{margin:0;font-size:clamp(48px,8vw,104px);letter-spacing:-.065em;line-height:.93}
-  .masthead p{margin:0 0 3px;font-size:clamp(14px,1.7vw,21px);font-weight:700;white-space:nowrap}
-  .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-  .game{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-radius:22px;text-decoration:none;color:inherit;
-    background:#fffdf4;border:2px solid var(--ink);box-shadow:0 5px 0 var(--ink);transition:transform .18s,box-shadow .18s}
-  .game:hover,.game:focus-visible{transform:translateY(-4px);box-shadow:0 9px 0 var(--ink);outline:3px solid #d65b24;outline-offset:4px}
-  .game img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:#72c0c5}
-  .cardtext{padding:20px 21px 19px;flex:1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 14px}
-  .cardtext h2{font-size:clamp(25px,2.8vw,37px);margin:0;letter-spacing:-.047em;line-height:1.05}
-  .cardtext p{grid-row:2;margin:0;line-height:1.45;font-size:clamp(14px,1.4vw,18px);color:#40564b}
-  .arrow{grid-row:span 2;display:grid;place-items:center;border-radius:50%;width:49px;height:49px;background:#bdf18e;
-    border:1.5px solid var(--ink);font-size:29px;font-weight:bold}
-  .spotlight{margin-bottom:24px;background:#182e29;color:#fffdf4}
-  .spotlight p{color:#d1e7db}
-  .spotlight small{display:block;color:#bdf18e;font-size:16px;margin-bottom:10px;letter-spacing:0}
-  @media(min-width:671px){.spotlight{display:grid;grid-template-columns:44% 1fr;align-items:center}.spotlight img{height:100%;min-height:215px}.spotlight .cardtext{padding:clamp(18px,3vw,38px)}}
-  .runner .arrow{background:#ffa36e}
-  .explore .arrow{background:#a4e8da}
-  @media (min-width:671px) and (max-width:940px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-width:670px){.masthead{align-items:start;flex-direction:column;gap:10px}.games{grid-template-columns:1fr;gap:19px}.game img{aspect-ratio:16/8.5}}
-  @media(prefers-reduced-motion:reduce){.game{transition:none}}
-</style>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="store/style.css?v=5">
+<script defer src="game-tools.js"></script>
+<script defer src="store/home.js?v=5"></script>
 </head>
 <body>
-<main>
-  <header class="masthead">
-    <h1>המשחקים של גיא</h1>
-    <p>בחרו משחק</p>
-  </header>
-  <a class="game spotlight" href="./free-roam/index.html">
-    <img src="./free-roam/cover.webp" alt="" width="880" height="550">
-    <div class="cardtext">
-      <h2><small>חדש מגיא</small>טיול חופשי בעיר</h2><span class="arrow" aria-hidden="true">←</span>
-      <p>רוצו עם סוניק אל הזריחה והפכו לסופר סוניק ולהיפר סוניק! בחרו בפטריק, בבובספוג, בהלק באסטר או בוונום וגדלו בחמישה שלבים עד שתהיו גבוהים מגורדי השחקים!</p>
-    </div>
-  </a>
-  <div class="games">
-    <a class="game" href="./red-giant/index.html">
-      <img src="./red-giant/cover.webp" alt="" width="880" height="550">
-      <div class="cardtext">
-        <h2>עולם הענק האדום</h2><span class="arrow" aria-hidden="true">←</span>
-        <p>חפשו אוצרות עם בובספוג, בקרו במזללה וגלו את רובע הבועות.</p>
-      </div>
-    </a>
-    <a class="game explore" href="./red-giant/?mode=explore">
-      <img src="./red-giant/explore-cover.webp" alt="" width="880" height="550">
-      <div class="cardtext">
-        <h2>טיול חופשי באי</h2><span class="arrow" aria-hidden="true">←</span>
-        <p>גלו את מגדל סטארק ומגדל הנוקמים, והמשיכו לרחובות שנוצרים ככל שמתרחקים מהאי.</p>
-      </div>
-    </a>
-    <a class="game runner" href="./wind-run/index.html">
-      <img src="./wind-run/cover.webp" alt="" width="880" height="550">
-      <div class="cardtext">
-        <h2>מרוץ הרוח</h2><span class="arrow" aria-hidden="true">←</span>
-        <p>רוצו עם ניצוץ הקיפוד בין גבעות ירוקות ומפלים כחולים, אספו גבישים והפעילו את צורת הזהב.</p>
-      </div>
-    </a>
+<header><div class="wrap bar">
+  <h1><svg viewBox="0 0 48 36" aria-hidden="true"><path fill="currentColor" stroke="none" d="M14 4h20c7 0 9 6 12 21 2 10-7 12-12 5l-4-5H18l-4 5C9 37 0 35 2 25 5 10 7 4 14 4Z"/><path stroke="#101512" stroke-width="3.3" d="M10 15h9m-4.5-4.5v9M31 17h.6M36 12h.6"/></svg>המשחקים של גיא</h1>
+  <nav><button id="home" aria-pressed="true" data-icon="home">בית</button><button id="favorites" aria-pressed="false" data-icon="heart">מועדפים</button></nav>
+  <div class="tools">
+    <button id="sound" popovertarget="audioPanel" aria-label="עוצמת הקול" data-icon="volume"></button>
+    <div popover id="audioPanel"><label>עוצמת הקול <output id="level"></output><input type="range" data-game-volume="level" dir="ltr" aria-label="עוצמת הקול"></label></div>
+    <div class="avatar" aria-hidden="true"><svg viewBox="0 0 13 10"><path fill="white" stroke="none" fill-rule="evenodd" d="M3 0h1v1H3zm6 0h1v1H9zM4 1h1v1H4zm4 0h1v1H8zM3 2h7v1h1v1h1v1h1v3h-1V6h-1v2H2V6H1v2H0V5h1V4h1V3h1zm0 2v2h2V4zm5 0v2h2V4zM3 8h1v1h2v1H3zm6 0h1v2H7V9h2z"/></svg></div>
   </div>
+</div></header>
+<main class="wrap">
+  <section id="hero" aria-label="המשחק הראשי">
+    <div class="art art2"></div>
+    <div class="copy">
+      <strong data-icon="star">המשחק הראשי</strong>
+      <h2>טיול חופשי בעיר</h2>
+      <p>בחרו גיבור, צאו לריצה בעיר עם הזריחה וגדלו בחמישה שלבים עד שתעברו את גורדי השחקים!</p>
+      <div class="actions"><a id="play" href="./free-roam/index.html" data-icon="play">שחקו עכשיו</a><button class="save" data-icon="heart"></button></div>
+    </div>
+  </section>
+  <div class="heading">
+    <h2 data-icon="grid"><span>משחקים נוספים</span><small></small></h2>
+    <button id="random" data-icon="shuffle">משחק אקראי</button>
+  </div>
+  <div id="games"></div>
+  <p id="empty" hidden>לחצו על הלב ליד משחק כדי לשמור אותו כאן.</p>
 </main>
+<aside id="padBar" hidden aria-label="כפתורי השלט">
+  <span><b class="padA">A</b>שחקו</span>
+  <span><b class="padX">X</b><span id="saveHint">שמירה</span></span>
+  <span><b class="padY">Y</b>מועדפים</span>
+  <span><b class="padB">B</b>בית</span>
+  <span><b dir="ltr">LB / RB</b><span id="padVolume"></span></span>
+</aside>
 </body>
 </html>

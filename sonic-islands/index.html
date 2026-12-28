@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>סוניק • איי הקשת</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Heebo;src:url(../store/heebo.ttf)}
+*{box-sizing:border-box;touch-action:none;-webkit-user-select:none;user-select:none}
+body{margin:0;background:#249afa;color:#fff;font:800 16px Heebo,Arial;overflow:hidden}
+canvas{display:block}
+button,a,.glass{background:#061c4ee6;color:white;box-shadow:0 4px 0 #05123e59, inset 0 1px #ffffff38;border:1px solid #ffffff52;border-radius:16px;font:inherit;text-decoration:none;padding:9px 15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+button:hover,a:hover,:focus-visible{outline:3px solid white;outline-offset:2px}
+button:active{transform:translateY(3px)}
+#hud{position:fixed;inset:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));pointer-events:none}
+button,#stick{pointer-events:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{direction:ltr}
+#stats{gap:12px;direction:ltr;font:900 21px Heebo;letter-spacing:.04em;padding:7px 15px}
+.ring{width:21px;height:25px;border:5px solid #ffd42a;box-shadow:inset 0 -2px #ff9e00,0 2px #db8410;border-radius:50%}
+#stones{gap:6px}
+#stones i{width:13px;height:16px;clip-path:polygon(50% 0,100% 36%,50% 100%,0 36%);background:#ffffff4d}
+#stones i.found{background:var(--jewel);transform:scale(1.2)}
+#nav,#skyPass{position:absolute;left:50%;transform:translateX(-50%);top:0;direction:rtl;min-height:47px}
+#skyPass{background:#562499;border-color:#fff}
+#arrow{color:#69ffeb;font:bold 25px Arial}
+#notice{width:max-content;max-width:92%;position:absolute;top:12%;left:50%;transform:translateX(-50%);text-align:center;font-size:clamp(17px,2vw,28px);font-weight:900;text-shadow:0 2px 2px #043891,0 1px 12px #043891;transition:opacity .28s}
+footer{position:absolute;bottom:0;width:100%;flex-direction:column;gap:7px}
+#forms{background:#071f50c9;border-radius:22px;padding:6px;box-shadow:0 3px 0 #09245555}
+#forms button{border-color:transparent;background:none;box-shadow:none;padding:7px 18px}
+#forms button:before{content:"";width:14px;height:14px;background:#2695ff;border-radius:55% 20% 55% 45%;box-shadow:inset -2px -3px #0003}
+#forms button:nth-child(2):before{background:#ffcc21}
+#forms button:nth-child(3):before{background:linear-gradient(135deg,#ff6aac,white,#61dfff)}
+#forms [aria-pressed=true]{background:white;color:#0c2c76;box-shadow:0 3px #91cffd}
+#help{background:#092459cd;padding:4px 13px;border-radius:12px;font-size:14px}
+#stick,#jump,#dash{position:absolute;width:106px;height:106px;bottom:88px;border:2px solid #fff9;border-radius:50%;background:#09205288;left:5px}
+#stick i{position:absolute;inset:24%;background:#fffffff0;box-shadow:0 5px #031d593d;border-radius:50%}
+#jump,#dash{left:auto;right:3px;width:79px;height:79px;background:#005beeda;flex-direction:column;gap:0}
+#dash{bottom:179px;background:#ffab13ed;color:#172858;width:69px;height:69px;right:22px}
+#jump b,#dash b{font:900 25px Arial}
+body:not(.touch) .mobile,.touch #help,[hidden]{display:none!important}
+#menu{position:fixed;inset:0;background:#08174b99;display:grid;place-items:center;backdrop-filter:blur(6px)}
+section{width:min(94vw,470px);background:#071c4bf7;max-height:95dvh;overflow:auto;touch-action:pan-y;padding:22px;border-radius:26px;text-align:center;border:2px solid #ffffff52}
+h1{color:#ffdf48;margin:0;font-size:30px;line-height:1.15}
+p{margin:10px 0;font-weight:550}
+section button,section a{width:100%;margin-top:10px}
+#resume{background:#ffe048;color:#10285e}
+input{accent-color:#ffe14c}
+@media(max-width:760px),(max-height:500px){
+ body{font-size:14px}
+ #hud{inset:10px max(10px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ #stats{gap:8px;font-size:17px;padding:6px 10px}
+ .ring{width:16px;height:19px;border-width:4px}
+ #stones{gap:4px}
+ #stones i{width:10px;height:13px}
+ button,#nav,#skyPass{padding:7px 10px;min-height:38px}
+ #forms{gap:2px;padding:4px}
+ #forms button{padding:5px 11px}
+ #help{font-size:12px}
+ #stick{width:90px;height:90px}
+ #notice{top:16%}
+ section{padding:13px}
+}
+@media(max-width:600px){
+ #nav,#skyPass{top:46px;min-width:max-content;font-size:13px;min-height:0;padding:3px 12px}
+ #notice{top:17%}
+}
+@media(max-height:500px){
+ #stick,#jump{bottom:6px}
+ #dash{bottom:88px;right:28px}
+ #notice{top:15%}
+ section p{margin:6px 0}
+ section button,section a{display:inline-flex;width:31%;vertical-align:middle;padding:5px}
+}
+</style>
+<div id="hud">
+<header>
+ <div id="stats" class="glass"><span class="ring"></span><span id="score">000</span><span class="row" id="stones"></span></div>
+ <button id="skyPass" hidden>🌈 רכבת הקשת • R / View</button>
+ <div class="glass" id="nav"><span id="arrow">↑</span><span id="destination"></span></div>
+ <div class="row"><button id="face" aria-label="מבט פנים">◉</button><button id="pause" aria-label="תפריט">Ⅱ</button></div>
+</header>
+<div id="notice" role="status"></div>
+<div id="stick" class="mobile"><i></i></div>
+<button id="jump" class="mobile"><b>↑</b><span>קפיצה</span></button>
+<button id="dash" class="mobile"><b>»</b>טורבו</button>
+<footer>
+ <div id="forms" class="row"><button>סוניק</button><button>סופר</button><button>היפר</button></div>
+ <div id="help"></div>
+</footer>
+</div>
+<div id="menu" hidden><section>
+<h1>סוניק • איי הקשת</h1>
+<p>אספו שבע אבני חן בכל סדר שתרצו כדי לפתוח את רכבת הקשת. רוצו דרך הלולאות, קפצו על הקפיצים וגלשו על הים!</p>
+<p>סוניק קופץ פעמיים. החזיקו קפיצה כדי לדאות עם סופר סוניק או לעוף עם היפר סוניק. שחררו כדי לנחות.</p>
+<p>גררו לסיבוב המצלמה או השתמשו בסטיק הימני. קפצו עם רווח, A או כפתור הקפיצה. טורבו מאיץ גם בלי להזיז את הסטיק.</p>
+<div><label>קול <input dir="ltr" type="range" data-game-volume="level"> <output id="level"></output></label></div>
+<button id="resume">המשך</button><button id="return">חזרה לחוף</button><a href="../">לכל המשחקים</a>
+</section></div>
+<script src="../free-roam/three.min.js"></script>
+<script src="../game-tools.js"></script>
+<script src="island.js"></script>
+<script src="runner.js"></script>
+<script src="play.js"></script>
+</html>
