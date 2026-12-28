@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>חג המולד של הגרינץ׳ • המשחקים של גיא</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Heebo;src:url(../store/heebo.ttf)}
+*{box-sizing:border-box;touch-action:none;user-select:none}
+body{margin:0;background:#10204b;color:white;font:600 16px Heebo,Arial;overflow:hidden}
+canvas{display:block}
+button,a,.panel{color:white;background:#0a1839e8;border:1px solid #ffffff42;box-shadow:0 4px 16px #0b143733;border-radius:18px;padding:10px 16px;font:inherit;text-decoration:none}
+button,a{cursor:pointer}
+button:hover,a:hover{border-color:white}
+button:active{transform:scale(.94)}
+#hud{position:fixed;inset:0;pointer-events:none;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+button,a,input{pointer-events:auto}
+.row{display:flex;gap:8px;align-items:center;justify-content:center}
+header{display:flex;justify-content:space-between;align-items:flex-start}
+#story{max-width:min(470px,64vw);text-align:center;line-height:1.35}
+#task{color:#ffdf88}
+#arrow{display:inline-block;font:bold 24px Arial;margin-left:8px;color:#baff70}
+#arrow[hidden]{display:none}
+#bottom{text-align:center}
+#swap{padding:6px 12px;margin-left:4px;background:#134d56;color:#ffef9f}
+#tip{display:inline-block;padding:6px 18px;margin-bottom:8px}
+#forms button{min-width:95px;border-radius:14px}
+#forms button[aria-pressed=true],.gold{background:#ffe277;color:#22203e;border-color:white;box-shadow:0 0 18px #ffdf7480}
+#help{font-size:14px;margin-top:6px;background:#0a1839cf;display:inline-block;padding:4px 14px;border-radius:15px}
+#pause{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:min(92vw,430px);max-height:95dvh;overflow:auto;touch-action:pan-y;padding:24px;background:#0c193bf7}
+h1{font-size:30px;line-height:1.1;margin:6px;color:#ffdf88}
+#pause p{margin:12px 0}
+#pause button,#pause a{display:block;margin:8px auto;width:100%}
+#stick,#jump{position:absolute;bottom:144px;border-radius:50%;width:90px;height:90px;background:#0d234a91;border:2px solid #fff9;pointer-events:auto}
+#stick{left:18px}
+#knob{position:absolute;inset:23px;background:white;border-radius:50%;opacity:.8}
+#jump{right:18px;background:#136e65df}
+body:not(.touch) #stick,body:not(.touch) #jump,.touch #help{display:none}
+@media(max-width:700px),(max-height:520px){
+ #hud{padding:8px;font-size:13px}
+ button,.panel{padding:7px 9px;border-radius:13px}
+ #forms button{min-width:0;flex:1;max-width:85px;padding:9px 3px}
+ .row{gap:4px}
+ #story{max-width:61vw}
+ #arrow{font-size:18px}
+ #pause{font-size:14px;padding:12px}
+ #pause p{margin:6px}
+}
+@media(max-height:520px){
+ #stick,#jump{bottom:24px;width:76px;height:76px}
+ #knob{inset:18px}
+ #forms{max-width:54vw;margin:auto}
+ #tip{margin-bottom:3px}
+ #pause button,#pause a{display:inline-block;width:30%}
+}
+</style>
+<div id="hud">
+<header>
+ <button id="home">❄ לכפר</button>
+ <div id="story" class="panel"><div id="task"></div><div><span id="arrow">↑</span><span id="guide"></span></div></div>
+ <button id="menu" aria-label="עצירה והוראות">Ⅱ</button>
+</header>
+<div id="stick"><div id="knob"></div></div><button id="jump">קפיצה</button>
+<div id="bottom"><button id="swap" aria-label="החלפת דמות">↻ הגרינץ׳</button> <div id="tip" class="panel" aria-live="polite"></div>
+<div class="row" id="forms"><button>☀️ שמח</button><button>💧 עצוב</button><button>🔥 כועס</button><button>❤️ לב רחב</button></div>
+<div id="help"></div></div></div>
+<section id="pause" class="panel" hidden>
+<h1>חג המולד של הגרינץ׳</h1>
+<p>הגרינץ׳ לקח את המתנות כדי להשתיק את החג. אבל השירה מהכפר נגעה בליבו. עזרו לו להחזיר אותן ולהאיר את העץ!</p>
+<p>בקרו אצל מקס, התקרבו לשולחן השחמט וצאו דרך הפתח שמתחת לכוכב. כל הבתים פתוחים! האננס, הסלע והסטודיו נמצאים מעבר לקלידים. בכפר נגנו על הקלידים וקפצו על המשטח המפוספס ליד הגלגל הענק כדי לעלות לסיבוב. עקבו אחרי החץ ואספו את המתנות. נסו את כל ארבעת הרגשות עם כל דמות.</p>
+<p>חיצים או סטיק שמאלי לתנועה • גרירה או סטיק ימני למצלמה • גלגלת או צביטה לזום</p>
+<p>C או LB / RB להחלפת דמות • רווח / A לקפיצה • E / X לרגש הבא • H / B לבית ולכפר • Q / Y למבט פנים</p>
+<label>קול <input type="range" dir="ltr" data-game-volume="level"><output id="level"></output></label>
+<button class="gold" id="resume">המשך • A</button>
+<button id="reset">התחלה מחדש • X</button>
+<a href="../">למשחקים של גיא • Y</a>
+</section>
+<script src="../free-roam/three.min.js"></script>
+<script src="../game-tools.js"></script>
+<script src="village.js?v=doors1"></script>
+<script src="play.js?v=doors1"></script>
+<script src="home.js?v=doors1"></script>
+<script src="friends.js?v=doors1"></script>
+<script src="neighborhood.js?v=doors1"></script>
+</html>

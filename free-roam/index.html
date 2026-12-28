@@ -49,6 +49,8 @@
     border:2px solid #fff;overflow:hidden;opacity:0}
   #prog.show{opacity:1}
   #progIn{height:100%;width:0;background:linear-gradient(90deg,#4caf50,#cddc39)}
+  #planetTrip{position:absolute;top:12%;left:50%;transform:translateX(-50%);pointer-events:auto;cursor:pointer;
+    color:#fff8ca;background:#14264bea;border:2px solid #ffdf80;border-radius:22px;padding:9px 15px;font:700 clamp(15px,2.2vw,21px) Arial;max-width:58vw}
   #topBtns{position:absolute;top:168px;left:10px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
   #buddyHelp{position:absolute;z-index:2;top:10px;left:172px;width:min(220px,28vw);display:grid;gap:6px;pointer-events:auto}
   #buddyButtons{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px}
@@ -121,6 +123,7 @@
   .menu-home{color:#fff1ba;font-weight:700;padding:7px 10px;text-underline-offset:3px}
   .free-explore #counters,.free-explore #buddyHelp,.free-explore #pauseStats,.free-explore .adventure-only{display:none}
   .free-explore #menu h1{color:#87f5d4;text-shadow:0 5px 0 #165751,0 0 26px #26d1b666}
+  #dawnTrips .btn{font-size:clamp(16px,2vw,21px);padding:10px 18px;border-width:3px}
   #mapMenu{touch-action:pan-y}
   .explore-map-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;width:min(680px,100%);align-items:center;margin:12px 0}
   #exploreMap{width:100%;height:auto;border:2px solid #c9f9ec;border-radius:14px;box-sizing:border-box}
@@ -243,6 +246,7 @@
       <div><strong id="guideTitle" role="status"></strong><small id="guideDetail"></small></div>
     </div>
   </div>
+  <button id="planetTrip" class="hidden" type="button"></button>
   <div id="topBtns"><button id="bMap" class="hidden" aria-keyshortcuts="H">מפת העיר</button><button id="bSwap">החלף דמות</button><button id="bPause">עצירה</button></div>
   <div id="hint"></div>
   <div id="toast"></div>
@@ -271,8 +275,16 @@
   <p class="adventure-only" style="font-size:clamp(18px,3vw,26px)">לחקור, לאסוף ולבנות — עם הענק האדום והענק הירוק!</p>
   <p class="adventure-only">בובספוג מחכה לכם! לכו אחריו והוא יוביל אתכם לאוצרות באי.<br>התקרבו לאוצרות כדי לאסוף אותם. התקרבו למתקנים והם יפעלו מעצמם.<br>אפשר להיכנס למזללה ולתיאטרון, לעלות על הקרוסלה ולאסוף גלויות מהאי!</p>
   <p class="adventure-only">צריכים רעיון? לחצו על ״עזרה״ ובובספוג יציע מה לנסות.</p>
-  <p id="exploreIntro" class="hidden">טיילו באי בקצב שלכם. בקרו במזללה, נגנו בתיאטרון, עלו על הקרוסלה או טוסו מעל העיר.</p>
+  <p id="exploreIntro" class="hidden">רוצו לתוך טירת הקוביות או צפו בכוכבים ובמגדלים מהמצפה.</p>
   <div class="row"><button class="btn focusable" id="bStart">התחל לשחק</button></div>
+  <div class="row hidden" id="dawnTrips">
+    <button class="btn blue" id="flightTrip">טיסה עם גוקו</button>
+    <button class="btn green" id="monsterTrip">גודזילה</button>
+    <button class="btn blue" id="giantTrip">טירת הענקים</button>
+    <button class="btn blue" id="reefTrip">רחוב האננס</button>
+    <button class="btn blue" id="castleTrip">לטירת הקוביות</button>
+    <button class="btn blue" id="skyTrip">למצפה הכוכבים</button>
+  </div>
   <div class="game-settings">
     <details><summary>איך משחקים</summary><p class="keys">מקלדת: WASD/חיצים לזוז • רווח לקפוץ (להחזיק = לטוס) • E או J פעולה • Q/Tab דמות הבאה • C בחירת דמות • G הלק באסטר והאלק גדלים • E הענק הירוק, בובספוג, פטריק ומר קראב גדלים • גרירת עכבר או Z/X מסובבים מצלמה<span data-mode-keyboard> • H הפעלה או הפסקה של ההדרכה • G בקשת עזרה</span></p>
   <p class="keys">🎮 שלט: הסטיק השמאלי מזיז את הדמות, הימני מסובב את המצלמה • A לקפיצה • X לפעולה (הענק הירוק, בובספוג, פטריק ומר קראב גדלים) • B הלק באסטר והאלק גדלים • LB/RB להחלפה מהירה • Y לבחירת דמות<span data-mode-gamepad> • כפתור התצוגה להדרכה • לחיצה על הסטיק הימני לבקשת עזרה</span> • Start לעצירה</p></details>
@@ -350,7 +362,13 @@ scene.background = new THREE.Color('#8fd3ff');
 scene.fog = new THREE.Fog('#8fd3ff', 90, 230);
 const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 500);
 scene.add(new THREE.HemisphereLight(freeExplore?0xfff3f6:0xffffff, freeExplore?0x9380a2:0x7a9a6a, 0.77));
-const sun = new THREE.DirectionalLight(freeExplore?0xffd5a5:0xffffff, 0.81);
+const sunset=freeExplore && new URLSearchParams(location.search).get('sky')==='sunset';
+const sun = new THREE.DirectionalLight(sunset?0xffad76:freeExplore?0xffd5a5:0xffffff, 0.81);
+if (freeExplore) {
+  const rim=new THREE.DirectionalLight(sunset?0xff87bc:0x91dfff,0.32);
+  rim.position.set(-5,3,-6);
+  scene.add(rim);
+}
 sun.castShadow = true; sun.shadow.mapSize.setScalar(compactDisplay ? 1024 : 1536);
 Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 160 });
 sun.shadow.bias = -0.0006;
@@ -658,77 +676,177 @@ function minifig(o) {
   if (o.flames) addFlames(model, [[legs[0], 0, -0.77, 0.04], [legs[1], 0, -0.77, 0.04]]);
   return model;
 }
-const HEART_SHAPE = (() => {
-  const s = new THREE.Shape();
-  s.moveTo(0, -0.5);
-  s.bezierCurveTo(-0.15, -0.32, -0.55, -0.12, -0.5, 0.18);
-  s.bezierCurveTo(-0.45, 0.48, -0.08, 0.5, 0, 0.24);
-  s.bezierCurveTo(0.08, 0.5, 0.45, 0.48, 0.5, 0.18);
-  s.bezierCurveTo(0.55, -0.12, 0.15, -0.32, 0, -0.5);
-  return s;
-})();
-const HEART_GEO = (() => { const g = new THREE.ExtrudeGeometry(HEART_SHAPE, { depth: 0.5, bevelEnabled: false, curveSegments: 10 }); g.translate(0, 0, -0.25); return g; })();
-function buildRoboHeart() {
-  const face = headTex('#b3142a', g => {
-    // Determined robot visor: a dark angular band with sharp, glowing eyes under stern brows.
-    g.fillStyle = '#2a1620';
-    g.beginPath(); g.moveTo(-170, -64); g.lineTo(170, -64); g.lineTo(140, 40); g.lineTo(40, 70); g.lineTo(-40, 70); g.lineTo(-140, 40); g.closePath(); g.fill();
-    g.shadowColor = '#ff6fb0'; g.shadowBlur = 22;
-    for (const s of [-1, 1]) {
-      g.fillStyle = '#ffe3f1';
-      g.beginPath(); g.moveTo(s * 18, -14); g.lineTo(s * 118, -36); g.lineTo(s * 104, 2); g.lineTo(s * 26, 10); g.closePath(); g.fill();
+// Heartbreaker • Mark XVII. Bake rigid panels once per joint. Portraits
+// and later suit changes share the buffers, but have independent poses.
+let heartRig;
+function forgeHeartbreaker(){
+  const root=new THREE.Group();
+  function joint(parent,name,x,y,z){
+    const g=new THREE.Group();g.name=name;parent.add(g);g.position.set(x,y,z);return g;
+  }
+  const body=joint(root,'shell',0,0,0),head=joint(body,'mask',0,2.98,0);
+  const red='#bc1929',wine='#690f24',hot='#e42f31',gold='#eaa344',light='#ffd47b',
+    copper='#a46228',steel='#a5afbe',black='#191725',gun='#424151',ice='#93eeff',white='#f6ffff';
+  const torus=new THREE.TorusGeometry(.5,.046,8,40);
+  function piece(p,c,geo,x,y,z,w,h,d,rz=0,rx=0,ry=0){
+    const m=mesh(geo,mat(c),p,x,y,z,w,h,d);m.rotation.set(rx,ry,rz);return m;
+  }
+  const plate=(p,c,...args)=>piece(p,c,armorPlate,...args);
+  const egg=(p,c,...args)=>piece(p,c,GEO.sph,...args);
+  const tube=(p,c,...args)=>piece(p,c,GEO.cyl,...args);
+  const disc=(p,c,x,y,z,w,d)=>tube(p,c,x,y,z,w,d,w,0,PI/2);
+  function panel(p,c,z,points,depth=.05,bevel=.012){
+    const shape=new THREE.Shape(points.map(([x,y])=>new THREE.Vector2(x,y)));
+    const geo=new THREE.ExtrudeGeometry(shape,{depth,bevelSize:bevel,bevelThickness:bevel,bevelSegments:1});
+    piece(p,c,geo,0,0,z-depth,1,1,1);
+  }
+  // Helmet with a recessed brow, split cheeks and inset jaw.
+  egg(head,wine,0,0,0,.476,.602,.419);
+  plate(head,red,0,.044,-.015,.426,.48,.424);
+  plate(head,black,0,-.035,.191,.43,.34,.115);
+  panel(head,gold,.244,[[-.2,.155],[-.128,.246],[-.071,.113],[.071,.113],[.128,.246],[.2,.155],[.176,.034],[0,.002],[-.176,.034]]);
+  panel(head,light,.255,[[-.174,-.044],[0,-.068],[.174,-.044],[.113,-.175],[.077,-.204],[-.077,-.204],[-.113,-.175]]);
+  panel(head,red,.232,[[-.085,.278],[.085,.278],[.055,.147],[-.055,.147]]);
+  plate(head,black,0,-.166,.269,.178,.019,.018);
+  plate(head,copper,0,-.226,.201,.157,.065,.078);
+  tube(body,gun,0,2.677,0,.34,.26,.34);
+  egg(body,wine,0,2.2,0,1.14,1.03,.66);
+  plate(body,black,0,2.316,.023,1.02,.51,.54);
+  egg(body,copper,0,2.276,.203,1.06,.87,.5);
+  panel(body,gold,.371,[[-.42,2.37],[0,2.67],[.42,2.37],[.31,2.095],[.116,1.885],[-.116,1.885],[-.31,2.095]]);
+  tube(body,black,0,1.816,0,.79,.664,.521);
+  for(let i=0;i<3;i++){
+    const y=1.91-.146*i,w=.299-i*.018;
+    panel(body,i===0?light:gold,.324-i*.019,[[-w,y+.059],[0,y+.01],[w,y+.059],[w-.046,y-.05],[0,y-.109],[.046-w,y-.05]],.147);
+    plate(body,wine,0,y,-.237,.57,.111,.13);
+  }
+  plate(body,wine,0,1.421,0,.75,.257,.47);
+  panel(body,red,.264,[[-.19,1.503],[.19,1.503],[.101,1.301],[-.101,1.301]]);
+  // Oversized concentric RT aperture and radial indexing marks.
+  const core=joint(body,'reactor',0,2.336,.398);
+  for(const [c,z,w,d] of [[black,0,.637,.104],[gold,.058,.59,.074],[gun,.103,.505,.044],
+      [steel,.129,.454,.037],[black,.15,.394,.034],[ice,.173,.348,.036],[white,.193,.281,.018]])
+    disc(core,c,0,0,z,w,d);
+  piece(core,light,torus,0,0,.096,.545,.545,.545);
+  const iris=joint(core,'iris',0,0,.155);
+  for(let j=0;j<24;j++){
+    const a=j*PI/12;
+    plate(iris,j%3?black:ice,.215*Math.sin(a),.215*Math.cos(a),0,.014,.034,.012,-a);
+  }
+  disc(body,gun,0,2.337,-.319,.408,.099);
+  disc(body,gold,0,2.337,-.378,.321,.035);
+  disc(body,black,0,2.337,-.4,.266,.033);
+  disc(body,ice,0,2.337,-.421,.191,.021);
+  for(const s of [-1,1]){
+    const side=(p,c,z,pts,d,b)=>panel(p,c,z,pts.map(([x,y])=>[s*x,y]),d,b);
+    tube(head,gun,s*.232,.012,0,.193,.068,.193,PI/2);
+    tube(head,gold,s*.269,.012,0,.126,.021,.126,PI/2);
+    side(head,ice,.26,[[.036,-.023],[.17,.006],[.148,-.025],[.058,-.049]],.017,.003);
+    side(head,red,.222,[[.206,-.027],[.157,-.159],[.082,-.25],[.169,-.21],[.22,-.119]]);
+    plate(head,gold,s*.177,.177,.046,.065,.13,.307,s*.31);
+    plate(head,wine,s*.125,.007,-.233,.13,.346,.052,-s*.14);
+    for(let j=0;j<3;j++)plate(head,gun,s*.12,-.107+j*.049,-.268,.091,.023,.022);
+    plate(body,red,s*.34,1.756,0,.162,.427,.414,-s*.12);
+    side(body,gold,.359,[[.231,2.539],[.389,2.648],[.562,2.485],[.52,2.292],[.326,2.318]],.22);
+    side(body,gold,.353,[[.33,2.26],[.516,2.241],[.449,2.112],[.222,1.925],[.128,1.92],[.29,2.104]],.21);
+    plate(body,black,s*.282,2.035,.398,.066,.256,.052,-s*.69);
+    for(let j=0;j<3;j++)plate(body,steel,s*(.238+j*.041),1.99+j*.046,.431,.054,.018,.016,-s*.69);
+    plate(body,gun,s*.341,2.614,.148,.184,.297,.324,-s*.49);
+    plate(body,steel,s*.341,2.637,.168,.128,.252,.305,-s*.49);
+    // Dorsal exhaust vanes visible in the chase camera.
+    plate(body,red,s*.337,2.302,-.285,.229,.628,.194,-s*.32);
+    plate(body,gold,s*.355,2.371,-.392,.109,.395,.032,-s*.32);
+    for(let i=0;i<4;i++)plate(body,gun,s*(.29+i*.024),2.205+i*.073,-.417,.16,.043,.037,s*.13);
+    plate(body,ice,s*.304,2.15,-.4,.097,.032,.036);
+    const arm=joint(body,'arm'+s,s*.669,2.466,0);
+    egg(arm,black,0,-.046,0,.467,.408,.538);
+    plate(arm,wine,s*.027,.06,0,.456,.184,.563,-s*.39);
+    plate(arm,red,s*.027,.102,0,.451,.163,.548,-s*.39);
+    plate(arm,hot,s*.054,.143,.265,.273,.035,.03,-s*.39);
+    tube(arm,steel,0,-.284,0,.36,.253,.372);
+    egg(arm,red,0,-.224,.063,.345,.305,.334);
+    tube(arm,gun,0,-.455,0,.29,.185,.295);
+    tube(arm,gold,0,-.451,0,.3,.05,.3);
+    plate(arm,wine,0,-.713,0,.306,.438,.32);
+    plate(arm,red,s*.048,-.683,.041,.29,.397,.294,-s*.084);
+    plate(arm,hot,s*.133,-.659,.163,.048,.27,.041);
+    plate(arm,wine,s*.062,-.672,.197,.077,.261,.022,-s*.084);
+    plate(arm,steel,s*.062,-.744,.213,.031,.074,.014);
+    plate(arm,gun,s*.049,-.681,-.171,.141,.265,.044);
+    plate(arm,ice,s*.049,-.661,-.199,.044,.172,.019);
+    tube(arm,gun,0,-.938,0,.282,.095,.29);
+    plate(arm,red,0,-1.062,0,.319,.217,.315);
+    for(let j=0;j<4;j++)plate(arm,gold,(j-1.5)*.066,-1.074,.152,.05,.146,.074);
+    disc(arm,ice,0,-1.169,0,.135,.046).rotation.x=0;
+    const leg=joint(body,'leg'+s,s*.254,1.393,0);
+    egg(leg,wine,0,-.298,0,.418,.793,.408);
+    plate(leg,red,s*.022,-.26,.017,.38,.525,.443,-s*.074);
+    plate(leg,hot,s*.154,-.26,.242,.057,.372,.034,-s*.074);
+    plate(leg,wine,-s*.123,-.357,.241,.044,.234,.032,-s*.074);
+    plate(leg,wine,0,-.313,-.222,.245,.325,.045);
+    plate(leg,gun,0,-.42,-.252,.179,.043,.027);
+    plate(leg,gold,0,-.065,.235,.314,.052,.04,s*.106);
+    tube(leg,gun,0,-.663,0,.423,.224,.42);
+    egg(leg,red,0,-.648,.167,.351,.335,.234);
+    plate(leg,black,0,-.701,.277,.117,.028,.024);
+    egg(leg,red,0,-.973,-.018,.387,.602,.421);
+    plate(leg,wine,0,-1.079,0,.312,.412,.371);
+    side(leg,gold,.249,[[-.144,-.8],[.144,-.8],[.098,-.965],[.017,-1.202],[-.089,-.986]],.14);
+    plate(leg,copper,0,-.918,.267,.04,.143,.021);
+    plate(leg,gold,0,-1.209,.141,.249,.124,.184);
+    plate(leg,red,0,-1.28,.065,.381,.149,.583);
+    plate(leg,black,0,-1.358,.067,.399,.065,.604);
+    plate(leg,steel,0,-.941,-.251,.207,.052,.043);
+  }
+  const armor=new THREE.MeshPhongMaterial({vertexColors:true,shininess:38,specular:0x74605b});
+  const lamp=new THREE.MeshBasicMaterial({vertexColors:true});
+  function bake(g){
+    const batches=[[],[]];
+    for(const m of [...g.children]){
+      if(m.isGroup){bake(m);continue;}
+      const c=m.material.color;
+      const out=batches[Number(c.getHex()===0x93eeff||c.getHex()===0xf6ffff)];
+      m.updateMatrix();
+      const geo=(m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone()).applyMatrix4(m.matrix);
+      const {position,normal}=geo.attributes;
+      for(let j=0;j<position.count;j++)out.push(position.getX(j),position.getY(j),position.getZ(j),normal.getX(j),normal.getY(j),normal.getZ(j),c.r,c.g,c.b);
+      g.remove(m);
     }
-    g.shadowBlur = 0;
-    g.strokeStyle = '#f2c75a'; g.lineWidth = 10; g.lineCap = 'round';
-    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 14, -40); g.lineTo(s * 128, -60); g.stroke(); }
-    g.strokeStyle = '#ff6fb0'; g.lineWidth = 6;
-    g.beginPath(); g.moveTo(-34, 46); g.lineTo(34, 46); g.stroke();
-    g.strokeStyle = 'rgba(242,199,90,0.8)'; g.lineWidth = 5;
-    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 150, 10); g.lineTo(s * 190, 60); g.stroke(); }
-  });
-  const m = minifig({ flames: true, motion: 'armor', legs: '#b3142a', feet: '#e0b24a', hips: '#3b2a35', torso: '#b3142a',
-    arms: '#b3142a', hands: '#e0b24a', headColor: '#b3142a', gold: '#e8bf55', face });
-  const glow = mat('#ffd6ea', false, { emissive: 0xff4f9a, shininess: 140 });
-  const gold = mat('#f2c75a', false, { shininess: 140, specular: 0xffffff });
-  const deepRed = mat('#7d0f22', false, { shininess: 110, specular: 0xff8a9a });
-  const dark = mat('#2f2530', false, { shininess: 90, specular: 0x777777 });
-  const plate = (mt, parent, x, y, z, w, h, d) => mesh(armorPlate, mt, parent, x, y, z, w, h, d);
-  // Chest: heart core inside layered gold chevron plates.
-  plate(dark, m.body, 0, 1.47, 0.19, 0.5, 0.42, 0.06);
-  for (const s of [-1, 1]) {
-    plate(gold, m.body, s * 0.17, 1.28, 0.2, 0.16, 0.2, 0.06).rotation.z = s * 0.5;
-    plate(deepRed, m.body, s * 0.2, 1.6, 0.19, 0.14, 0.12, 0.06).rotation.z = s * -0.4;
+    batches.forEach((data,i)=>{
+      if(!data.length)return;
+      const geo=new THREE.BufferGeometry(),buffer=new THREE.InterleavedBuffer(new Float32Array(data),9);
+      ['position','normal','color'].forEach((attr,j)=>geo.setAttribute(attr,new THREE.InterleavedBufferAttribute(buffer,3,j*3)));
+      const m=mesh(geo,i?lamp:armor,g);m.castShadow=m.receiveShadow=!i;
+    });
   }
-  mesh(HEART_GEO, gold, m.body, 0, 1.47, 0.215, 0.4, 0.4, 0.12);
-  const heart = mesh(HEART_GEO, glow, m.body, 0, 1.475, 0.25, 0.28, 0.28, 0.1);
-  for (let i = 0; i < 3; i++) plate(i === 1 ? glow : dark, m.body, 0, 1.0 + i * 0.07, 0.205, 0.3 - i * 0.04, 0.03, 0.04);
-  // Head: a swept crest fin and gold cheek guards.
-  for (let i = 0; i < 3; i++) plate(i === 1 ? gold : deepRed, m.body, 0, 2.38 - i * 0.02, 0.1 - i * 0.14, 0.07, 0.12 + i * 0.03, 0.16);
-  for (const s of [-1, 1]) plate(gold, m.body, s * 0.27, 2.06, 0.05, 0.06, 0.22, 0.24).rotation.z = s * 0.12;
-  m.arms.forEach((arm, i) => {
-    const s = i ? 1 : -1;
-    // Big layered shoulder armor.
-    plate(deepRed, arm, s * 0.08, 0.06, 0, 0.34, 0.16, 0.38).rotation.z = s * -0.35;
-    plate(gold, arm, s * 0.14, 0.12, 0, 0.26, 0.07, 0.3).rotation.z = s * -0.45;
-    plate(dark, arm, s * 0.2, -0.02, 0, 0.12, 0.12, 0.3).rotation.z = s * -0.2;
-    // Gauntlet with a glowing stripe.
-    plate(gold, arm, s * 0.1, -0.45, 0.02, 0.26, 0.2, 0.3);
-    plate(glow, arm, s * 0.1, -0.45, 0.175, 0.06, 0.15, 0.02);
-  });
-  m.legs.forEach((leg, i) => {
-    const s = i ? 1 : -1;
-    plate(gold, leg, 0, -0.32, 0.22, 0.3, 0.16, 0.08);
-    plate(dark, leg, s * 0.17, -0.42, 0, 0.05, 0.4, 0.34);
-    plate(glow, leg, s * 0.195, -0.42, 0, 0.02, 0.28, 0.06);
-    plate(deepRed, leg, 0, -0.08, 0.215, 0.32, 0.12, 0.06);
-  });
-  // Back: twin swept fins with glowing edges.
-  for (const s of [-1, 1]) {
-    const fin = plate(deepRed, m.body, s * 0.2, 1.62, -0.24, 0.12, 0.5, 0.1); fin.rotation.z = s * -0.45;
-    const edge = plate(glow, m.body, s * 0.27, 1.72, -0.29, 0.03, 0.32, 0.03); edge.rotation.z = s * -0.45;
-  }
-  m.heartLight = heart;
-  return m;
+  bake(root);return root;
+}
+function buildRoboHeart(){
+  const root=(heartRig ||= forgeHeartbreaker()).clone();
+  const get=id=>root.getObjectByName(id);
+  const body=get('shell'),head=get('mask'),arms=[get('arm-1'),get('arm1')],legs=[get('leg-1'),get('leg1')];
+  const iris=get('iris'),core=get('reactor');
+  const halo=pickupGlow(core,'#5cdcff',0,.83);halo.position.z=.219;
+  const rear=pickupGlow(body,'#49caff',2.337,.45);rear.position.z=-.444;
+  const wave=mesh(new THREE.TorusGeometry(1,.022,6,48),new THREE.MeshBasicMaterial({
+    color:0x9deeff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending
+  }),core,0,0,.226);
+  wave.visible=wave.castShadow=wave.receiveShadow=false;
+  const suit={root,body,arms,legs,head,h:3.3,r:.56,motion:'armor',reveal:1,
+    titanMotion(pose,t,cheer,ease){
+      const pulse=Math.max(0,1-(t-heartPulseAt)/.68);
+      const strength=reducedMotion.matches?0:pulse;
+      halo.scale.setScalar(.79+.06*Math.sin(t*4)+strength*1.05);
+      rear.scale.setScalar(.46+strength*.72+pose.flight*.22);
+      iris.rotation.z=t*.22-strength*1.27;
+      wave.visible=strength>0;
+      wave.scale.setScalar(.22+(1-strength)*1.15);wave.material.opacity=strength;
+      wave.position.z=.22+(1-strength)*.49;
+      body.rotation.x-=.11*strength;
+      arms.forEach((a,i)=>a.rotation.z+=(i?1:-1)*(.12+.15*strength)*ease);
+    }};
+  addFlames(suit,legs.map(l=>[l,0,-1.37,0]),1.14);
+  return suit;
 }
 function buildSponge() {
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
@@ -1145,6 +1263,340 @@ function buildVenom() {
 }
 
 let tonyFace;
+// Connected body rings, an articulated tail and three staggered rows of
+// irregular plates keep the silhouette readable from the chase camera.
+let kaijuParts;
+function makeKaijuParts(){
+  const scales=canvasTex(256,256,g=>{
+    const rng=cityChunkRandom(77,48);
+    g.fillStyle='#1b2431';g.fillRect(0,0,256,256);
+    for(let j=-1;j<=32;j++)for(let i=-1;i<=32;i++){
+      const x=i*8+(j%2)*4,y=j*8;
+      const shade=48+Math.floor(rng()*24);
+      g.fillStyle='rgb('+shade+','+(shade+15)+','+(shade+23)+')';
+      g.beginPath();g.ellipse(x,y,3.9,4.8,.22,0,2*PI);g.fill();
+      g.fillStyle='#9bb6bd6b';g.fillRect(x-2,y-3,3,1);
+    }
+  });
+  scales.wrapS=scales.wrapT=THREE.RepeatWrapping;
+  const hide=new THREE.MeshPhongMaterial({map:scales,shininess:12,specular:0x475c68});
+  const contour=new THREE.Shape();
+  const points=[[0,-.45],[.35,-.4],[.5,-.72],[.57,-.38],[.94,-.65],[.83,-.21],[1.32,-.18],[.78,.08],[.92,.34],[.51,.22],[.39,.56],[.29,.31],[0,.42]];
+  points.forEach(([out,up],i)=>i?contour.lineTo(-out,up):contour.moveTo(-out,up));
+  contour.closePath();
+  const ridge=new THREE.ExtrudeGeometry(contour,{depth:.12,bevelThickness:.045,bevelSize:.03,bevelSegments:1});
+  ridge.translate(0,0,-.06);ridge.rotateY(-PI/2);
+  const verts=[],uv=[],idx=[];
+  const profile=[[.86,.25,.33,-.06],[1.12,.68,.64,-.1],[1.7,.89,.85,-.04],[2.19,.84,.85,.03],[2.72,.78,.78,.13],[3.04,.72,.7,.21],[3.33,.53,.57,.28],[3.72,.42,.5,.45],[4.03,.36,.42,.54],[4.27,.26,.26,.58]];
+  profile.forEach(([y,w,d,z],j)=>{
+    for(let i=0;i<=24;i++){
+      const a=i*PI/12,k=j*25+i;
+      verts.push(w*Math.sin(a),y,z+d*Math.cos(a));uv.push(i/12,j/6);
+      if(i&&j)idx.push(k-26,k-25,k,k-26,k,k-1);
+    }
+  });
+  const torso=new THREE.BufferGeometry();
+  torso.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  torso.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  torso.setIndex(idx);torso.computeVertexNormals();
+  return {hide,ridge,torso,plates:mat('#7792ae',false,{emissive:0x19cfff,emissiveIntensity:.3,shininess:55})};
+}
+function buildGodzilla(){
+  const {hide,ridge,torso,plates}=kaijuParts ||= makeKaijuParts();
+  const root=new THREE.Group(),arms=[],legs=[],tail=[];
+  function joint(parent,x,y,z){
+    const node=new THREE.Group();node.position.set(x,y,z);parent.add(node);return node;
+  }
+  const body=joint(root,0,0,0),head=joint(body,0,4.04,.59);
+  const horn=mat('#eddfb7'),belly=mat('#776f64'),dark=mat('#152033');
+  const orb=(p,m,...a)=>mesh(GEO.sph,m,p,...a);
+  mesh(torso,hide,body);
+  for(let i=0;i<9;i++){
+    const t=i/8;
+    orb(body,belly,0,1.38+t*1.7,.59+.2*Math.sin(t*2)+.07*t,1.05-.44*t,.32,.36);
+  }
+  orb(head,hide,0,.08,.12,.97,.77,1.13);
+  orb(head,hide,0,.08,.65,.8,.44,.82);
+  const jaw=joint(head,0,-.11,.16);
+  orb(jaw,hide,0,-.105,.42,.76,.28,.89);
+  orb(jaw,mat('#b14b56'),0,.012,.48,.58,.09,.66);
+  for(const s of [-1,1]){
+    orb(head,mat('#ffcb36',false,{emissive:0xff7900}),s*.384,.145,.47,.15,.115,.17);
+    orb(head,dark,s*.415,.15,.524,.062,.092,.066);
+    orb(head,hide,s*.329,.255,.42,.33,.21,.64).rotation.x=.24;
+    orb(head,dark,s*.18,.155,.987,.1,.08,.09);
+    for(let i=0;i<5;i++){
+      mesh(GEO.cone,horn,head,s*(.31-i*.022),-.106,.49+i*.115,.082,.16,.09).rotation.x=PI;
+    }
+    const leg=joint(body,s*.55,1.48,-.02);legs.push(leg);
+    orb(leg,hide,s*.1,-.27,0,.96,1.38,1.16).rotation.x=-.2;
+    orb(leg,hide,s*.14,-.89,-.01,.71,1.02,.79);
+    orb(leg,hide,s*.15,-1.28,.19,.82,.45,1.09);
+    const arm=joint(body,s*.71,2.99,.19);arms.push(arm);
+    orb(arm,hide,s*.12,-.22,0,.57,.84,.6).rotation.z=s*.27;
+    orb(arm,hide,s*.26,-.61,.2,.44,.74,.46).rotation.x=-.79;
+    orb(arm,hide,s*.27,-.81,.48,.42,.36,.42);
+    for(let i=-1;i<=1;i++){
+      mesh(GEO.cone,horn,leg,s*.15+i*.23,-1.35,.7,.21,.42,.23).rotation.x=1.64;
+      mesh(GEO.cone,horn,arm,s*.27+i*.12,-.96,.59,.1,.33,.12).rotation.x=2.64;
+    }
+  }
+  for(const [i,[y,z,size]] of [[1.36,-.68,.57],[1.77,-.78,.8],[2.23,-.71,1],[2.73,-.58,.88],[3.13,-.4,.7],[3.48,-.18,.56],[3.8,.04,.42],[4.1,.19,.3]].entries()){
+    for(const s of [-1,0,1]){
+      const f=size*(s?.56:1);
+      const spine=mesh(ridge,plates,body,s*.42*size,y+(s?.12:0),z+(s?.14:0),f,f,f);
+      spine.rotation.set(.45+i*.055,-s*.64,0);
+    }
+  }
+  let anchor=body;
+  for(let i=0;i<13;i++){
+    const t=i/13,w=1.17*(1-t)+.045;
+    anchor=joint(anchor,0,i?0:1.36,i?-.39:-.45);tail.push(anchor);
+    orb(anchor,hide,0,0,-.18,w,w,.68+w*.3);
+    if(i<10)mesh(ridge,plates,anchor,0,w*.4,-.2,w*.36,w*.36,w*.36).rotation.x=1.18;
+  }
+  // The tail can extend beyond the city fog at 300×. Keep its materials
+  // separate so the skyline can still fade normally behind the player.
+  const skins=kaijuParts.skins ||= new Map();
+  root.traverse(part=>{
+    if(!part.isMesh)return;
+    const source=part.material;
+    if(!skins.has(source)){
+      const skin=source.clone();skin.fog=false;skins.set(source,skin);
+    }
+    part.material=skins.get(source);
+  });
+  const dorsal=skins.get(plates);
+  function motion(pose,t,cheer){
+    const pulse=P.growAnim?Math.sin(P.growAnim.t*PI):0;
+    const call=Math.max(pulse,cheer?.8:0);
+    head.rotation.x=-.08-.69*call+.045*Math.sin(t*2);
+    head.rotation.y=.15*Math.sin(t*1.45);
+    jaw.rotation.x=.09+.49*call+.035*Math.sin(t*2.4);
+    dorsal.emissiveIntensity=.25+.14*Math.sin(3*t)+1.6*call+.6*megaAmount();
+    body.rotation.x*=.38;
+    body.rotation.z*=.45;
+    legs.forEach((leg,i)=>{
+      leg.rotation.x*=.65;
+      leg.position.y=1.48+Math.max(0,Math.cos(pose.phase)*(i?1:-1))*.16*pose.gait;
+      arms[i].rotation.x=arms[i].rotation.x*.4-.27-.36*call;
+    });
+    tail.forEach((bone,i)=>{
+      bone.rotation.y=(.093+.078*pose.gait)*Math.sin(t*2.2-i*.34)+.063;
+      bone.rotation.x=i===0?-.28-body.rotation.x:i<4?-.025:.058;
+    });
+  }
+  return {root,body,head,arms,legs,reveal:1,motion:'heavy',h:4.52,r:1.02,titanMotion:motion};
+}
+
+// The blue suit, sash and swept-back hair are modeled as separate pieces
+// so that the same rig can be posed for the portrait, hover and dash.
+let blueParts;
+function blueGeometry(){
+  const spike=new THREE.ConeGeometry(.5,1,7,4);
+  const pos=spike.attributes.position,colors=[];
+  for(let i=0;i<pos.count;i++){
+    const t=pos.getY(i)+.5;
+    pos.setZ(i,pos.getZ(i)*(1+.45*Math.sin(t*PI))-.26*t*t);
+    pos.setX(i,pos.getX(i)*(1+.38*Math.sin(t*PI)));
+    const color=new THREE.Color('#0075bb').lerp(new THREE.Color('#78fcff'),Math.min(1,1.65*t));
+    if(t>.72)color.lerp(new THREE.Color('#ffffff'),(t-.72)*3.4);
+    colors.push(color.r,color.g,color.b);
+  }
+  spike.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));spike.computeVertexNormals();
+  const crest=canvasTex(128,128,g=>{
+    g.fillStyle='#192443';g.fillRect(0,0,128,128);
+    g.fillStyle='#fff9da';g.beginPath();g.arc(64,64,56,0,2*PI);g.fill();
+    g.fillStyle='#192443';g.font='bold 80px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('悟',64,67);
+  });
+  return {spike,hair:new THREE.MeshPhongMaterial({vertexColors:true,emissive:0x064d72,shininess:65}),
+    emblem:new THREE.MeshBasicMaterial({map:crest}),badge:new THREE.CircleGeometry(1,24)};
+}
+function buildBlue(){
+  const {spike,hair,emblem,badge}=blueParts ||= blueGeometry();
+  const skin=mat('#ffc18a'),navy=mat('#142f79'),orange=mat('#ff7414'),gold=mat('#ffb839'),blue=mat('#2155c8');
+  const iris=mat('#00acce',false,{emissive:0x00578a});
+  const root=new THREE.Group(),arms=[],legs=[];
+  const joint=(p,x,y,z)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;};
+  const body=joint(root,0,0,0),hip=joint(body,0,1.49,0),head=joint(hip,0,.99,.01);
+  const oval=(p,m,...a)=>mesh(GEO.sph,m,p,...a);
+  const block=(p,m,...a)=>mesh(armorPlate,m,p,...a);
+  oval(hip,orange,0,.16,0,1.08,.97,.61);
+  block(hip,navy,0,.46,.05,.8,.45,.57);
+  oval(hip,skin,0,.64,.05,.42,.36,.43);
+  block(hip,blue,0,-.18,0,.81,.21,.61);
+  block(hip,navy,0,-.16,.315,.22,.18,.13);
+  const sash=joint(hip,-.12,-.16,.2);
+  block(sash,blue,-.36,-.13,-.19,.14,.74,.08).rotation.z=-.96;
+  oval(head,skin,0,.01,0,.91,.94,.8);
+  block(head,skin,0,-.13,.17,.6,.47,.42);
+  oval(head,hair,0,.22,-.08,1.01,.78,.95);
+  for(const s of [-1,1]){
+    block(hip,orange,s*.29,.39,.319,.195,.65,.12).rotation.z=-s*.48;
+    oval(head,skin,s*.446,-.045,-.005,.17,.29,.16);
+    block(head,mat('#ffffff'),s*.167,-.038,.388,.236,.123,.046).rotation.z=s*.17;
+    oval(head,iris,s*.132,-.035,.419,.074,.108,.039);
+    block(head,mat('#006292'),s*.179,.048,.422,.302,.055,.041).rotation.z=s*.36;
+    for(let j=0;j<4;j++){
+      const tuft=mesh(spike,hair,head,s*(.56-.088*j),.31+.149*j,-.12+j*.037,.36+.043*j,.86+.072*j,.45);
+      tuft.rotation.z=-s*(1.13-j*.274);tuft.rotation.x=-.33;
+      mesh(spike,hair,head,s*.38,.28+j*.105,-.395,.39,.72,.38).rotation.set(-1.28+j*.21,0,-s*.8);
+    }
+    const arm=joint(hip,s*.56,.42,0);arms.push(arm);
+    oval(arm,navy,0,.03,0,.46,.44,.48);
+    oval(arm,skin,s*.057,-.21,0,.38,.54,.405);
+    oval(arm,skin,s*.061,-.52,.072,.32,.48,.35);
+    mesh(GEO.cyl,blue,arm,s*.06,-.68,.115,.336,.195,.337);
+    block(arm,skin,s*.063,-.87,.14,.306,.29,.31);
+    oval(arm,skin,-s*.084,-.845,.235,.132,.19,.182);
+    const leg=joint(hip,s*.229,-.275,0);legs.push(leg);
+    oval(leg,orange,0,-.27,0,.55,.84,.61);
+    oval(leg,orange,0,-.59,0,.46,.39,.52);
+    mesh(GEO.cyl,navy,leg,0,-.88,0,.365,.55,.371);
+    for(const y of [-.69,-1.056])mesh(GEO.cyl,gold,leg,0,y,0,.393,.047,.401);
+    block(leg,navy,0,-1.093,.085,.397,.207,.57);
+    block(leg,mat('#c73a25'),0,-1.19,.085,.404,.065,.58);
+  }
+  mesh(spike,hair,head,0,.74,-.16,.46,1.12,.55).rotation.x=-.31;
+  mesh(spike,hair,head,-.09,.25,.398,.278,.54,.18).rotation.z=2.79;
+  block(head,mat('#733832'),0,-.231,.41,.177,.026,.029);
+  mesh(badge,emblem,hip,.305,.337,.401,.143,.143,1);
+  mesh(badge,emblem,hip,0,.262,-.319,.253,.253,1).rotation.y=PI;
+  const glow=pickupGlow(hip,'#29baff',.18,3.85);glow.position.z=-.19;
+  function motion(pose,t,cheer,ease){
+    const rush=flight.speed*pose.flight;
+    hip.rotation.x=1.34*rush;head.rotation.x=-1.02*rush;
+    hip.rotation.z+=(-move.x*.35*rush-hip.rotation.z)*ease;
+    body.rotation.x*=1-pose.flight;
+    body.position.y+=pose.flight*.115*Math.sin(t*3);
+    sash.rotation.x=1.15+.25*Math.sin(t*14);
+    arms.forEach((arm,i)=>{
+      arm.rotation.x=THREE.MathUtils.lerp(arm.rotation.x,i?-3.08:.18,rush);
+      arm.rotation.z=(i?1:-1)*(.16+.3*pose.flight-.38*rush);
+      legs[i].rotation.x=THREE.MathUtils.lerp(legs[i].rotation.x,(i?.14:-.17)+.05*Math.sin(t*8+i),pose.flight);
+    });
+    glow.scale.setScalar(3.75+1.65*flight.boost+.34*Math.sin(10*t));
+  }
+  return {root,body,head,arms,legs,h:3.65,r:.52,motion:'agile',titanMotion:motion,reveal:1};
+}
+// Sky rings are a repeatable reward for exploring. Turning or missing a
+// gate lays out another path ahead without losing any collected rings.
+const flight={speed:0,boost:0,surge:0,rings:0,course:null,down:false};
+function clearFlight(){
+  flight.speed=flight.boost=flight.surge=0;flight.down=false;
+  flight.course?.hide();
+}
+function flightHUD(){
+  $('charName').textContent=P.c.name;
+  $('charPow').textContent='טבעות '+flight.rings+'  •  '+(flight.surge>0?'טורבו זהב!':'עוד '+(7-flight.rings%7)+' לטורבו');
+}
+function makeSkyCourse(){
+  const root=new THREE.Group();scene.add(root);
+  const ringShape=new THREE.TorusGeometry(5.6,.19,8,48);
+  const ringEdge=new THREE.TorusGeometry(6.07,.065,6,48);
+  const hot=new THREE.MeshBasicMaterial({color:'#ffb722'});
+  const cool=new THREE.MeshBasicMaterial({color:'#5dfaff'});
+  const white=new THREE.MeshBasicMaterial({color:'#fffad2'});
+  const gates=Array.from({length:4},()=>{
+    const g=new THREE.Group();root.add(g);
+    const hoop=new THREE.Mesh(ringShape,hot);g.add(hoop);
+    g.add(new THREE.Mesh(ringEdge,white));
+    for(let i=0;i<4;i++){
+      const star=new THREE.Mesh(new THREE.OctahedronGeometry(.57),white);
+      star.position.set(5.6*Math.cos(i*PI/2),5.6*Math.sin(i*PI/2),0);g.add(star);
+    }
+    return {g,hoop};
+  });
+  const aura=new THREE.Mesh(new THREE.TorusGeometry(1,.035,6,44),
+    new THREE.MeshBasicMaterial({color:'#ffeb85',transparent:true,depthWrite:false}));
+  root.add(aura);
+  const trails=new THREE.InstancedMesh(GEO.box,new THREE.MeshBasicMaterial({transparent:true,opacity:.78,depthWrite:false}),36);
+  trails.frustumCulled=false;root.add(trails);
+  const history=Array.from({length:13},()=>new THREE.Vector3());
+  const point=new THREE.Vector3(),temp=new THREE.Vector3(),pose=new THREE.Object3D();
+  const dir=new THREE.Vector3(),prev=new THREE.Vector3();
+  root.visible=false;
+  let flash=0,ready=false,gold=false;
+  function hide(){root.visible=ready=false;flash=0;}
+  function update(dt,speed){
+    const launched=P.pos.y>=55;
+    const forward=speed>4?Math.atan2(-P.vel.x,-P.vel.z):camYaw;
+    const dx=-Math.sin(forward),dz=-Math.cos(forward);
+    point.copy(P.pos);point.y+=1.5;
+    if(!root.visible){
+      prev.copy(point);for(const p of history)p.copy(point);
+      root.visible=true;
+    }
+    if(!launched)ready=false;
+    const first=gates[0].g.position;
+    if(launched && (!ready || dx*dir.x+dz*dir.z<.78 || first.distanceTo(point)>71)){
+      prev.copy(point);dir.set(dx,0,dz);
+      gates.forEach(({g},i)=>{
+        g.position.copy(point).addScaledVector(dir,29+i*36);
+        g.rotation.y=forward;
+      });
+      ready=true;
+    }
+    if(ready){
+      // Sample the exact crossing even if one frame spans the entire hoop.
+      const before=temp.subVectors(prev,first).dot(dir);
+      const after=temp.subVectors(point,first).dot(dir);
+      if(before<0 && after>=0){
+        const hit=temp.lerpVectors(prev,point,-before/(after-before)).distanceTo(first)<5.6;
+        const gate=gates.shift();
+        if(hit){
+          flight.rings++;flash=.45;
+          const bonus=flight.rings%7===0;
+          if(bonus){flight.surge=3.4;fanfare();toast('שבע טבעות! טורבו זהב!',1.7);}
+          sfx([523,587,659,698,784,880,988][(flight.rings-1)%7],.24,'sine',.055,100);
+          flightHUD();
+        }
+        gate.g.position.copy(gates[2].g.position).addScaledVector(dir,36);
+        if(!hit)ready=false;
+        gates.push(gate);
+      }
+    }
+    prev.copy(point);
+    gates.forEach(({g,hoop},i)=>{
+      g.visible=ready;
+      hoop.material=(flight.rings+i+1)%7===0?hot:cool;
+      g.rotation.z=time*.76+i*.41;
+    });
+    const charged=flight.surge>0;
+    if(charged!==gold){gold=charged;flightHUD();}
+    flash=Math.max(0,flash-dt);
+    aura.visible=flash>0 && !reducedMotion.matches;
+    if(aura.visible){
+      aura.position.copy(point);aura.rotation.y=camYaw;
+      aura.scale.setScalar(1.6+(.45-flash)*16);aura.material.opacity=flash*2;
+    }
+    // Keep the exhaust to either side of the player in the chase view.
+    for(let i=12;i>0;i--)history[i].copy(history[i-1]);
+    history[0].copy(point);
+    trails.visible=speed>15&&P.flying&&!reducedMotion.matches;
+    if(!trails.visible)return;
+    let k=0;
+    for(let i=0;i<12;i++){
+      const a=history[i],b=history[i+1],span=a.distanceTo(b);
+      if(span<.01)continue;
+      for(const side of [-1,0,1]){
+        const spread=side*(.39+i*.18);
+        pose.position.lerpVectors(a,b,.5);
+        pose.position.x+=Math.cos(camYaw)*spread;
+        pose.position.z-=Math.sin(camYaw)*spread;
+        pose.position.y-=.38+i*.16;
+        pose.lookAt(temp.copy(pose.position).add(b).sub(a));
+        const width=(1-i/12)*(side?.095:.15);
+        pose.scale.set(width,width,span+.15);pose.updateMatrix();
+        trails.setMatrixAt(k,pose.matrix);
+        trails.setColorAt(k++,side?(charged?hot:cool).color:white.color);
+      }
+    }
+    trails.count=k;trails.instanceMatrix.needsUpdate=true;if(trails.instanceColor)trails.instanceColor.needsUpdate=true;
+  }
+  return {hide,update};
+}
+
 const CHARS = [
   { id: 'sponge', name: 'בובספוג', speed: 9, jump: 13, dbl: true, float: true, growX: true, pow: '🫧 ריחוף וסופר מגה בובספוג', build: buildSponge },
   { id: 'krabs', name: 'מר קראב', speed: 8.5, jump: 12.5, magnet: 3.2, growX: true, pow: '🧲 מושך מטבעות מרחוק', build: buildKrabs },
@@ -1153,7 +1605,7 @@ const CHARS = [
   { id: 'hulk', name: 'הלק באסטר', speed: 8, jump: 12.5, strong: true, fly: true, flyHigh: true, pow: '🚀 טיסה ומגה סופר הלק באסטר', build: buildHulkbuster },
   { id: 'mk34', name: 'מארק 34', speed: 8.5, jump: 13, fly: true, strong: true, pow: '✈️ טס בלי הגבלה • 💪 חזק', build: iron({ motion: 'worker', armScale: [1, 1.7], legs: '#a8141c', feet: '#a8b0b8', hips: '#a8b0b8', torso: '#a8141c', arms: '#a8b0b8', hands: '#c3c9cf', headColor: '#a8141c', gold: '#b8c0c8' }) },
   { id: 'mk43', name: 'מארק 43', speed: 9.5, jump: 13.5, fly: true, flyFast: true, pow: '✈️ טס הכי מהר בלי הגבלה', build: iron({ motion: 'agile', legs: '#b0101a', feet: '#f0c040', hips: '#f0c040', torso: '#b0101a', arms: '#f0c040', hands: '#b0101a', headColor: '#b0101a', gold: '#f0c040' }) },
-  { id: 'roboHeart', name: 'רובו-לב', speed: 9, jump: 13, fly: true, heartPulse: true, pow: '✈️ טס • 💗 פעולה = דופק לב משמח', build: buildRoboHeart },
+  { id: 'roboHeart', name: 'הארטברייקר • מארק 17', speed: 9, jump: 13, fly: true, heartPulse: true, pow: 'טיסה • פעימת אנרגיה לאיסוף אוצרות', build: buildRoboHeart },
   { id: 'patrick', name: 'פטריק', speed: 8, jump: 12.5, strong: true, growX: true, pow: '💪 גדלו והפכו לפטריק החזק', build: buildPatrick },
   { id: 'greenGiant', name: 'הענק הירוק', speed: 8, jump: 13, strong: true, growX: true, pow: '🟢 פעולה = לגדול • 💪 חזק', build: buildGreenGiant },
   { id: 'banner', name: 'ברוס באנר', speed: 9.8, jump: 12.5, shift: 'greenHulk', pow: '🟢 פעולה הופכת להאלק', build: buildBanner },
@@ -1167,6 +1619,8 @@ if (freeExplore) CHARS.push(
   { id:'venom', name:'ונום', speed:10, jump:14, dbl:true, strong:true, resize:true,
     pow:'מגה ונום פי 60 • קפיצה כפולה', build:buildVenom },
   { id:'sonic',name:'סוניק',speed:25,jump:15,dbl:true,pow:'⚡ סופר סוניק והיפר סוניק',build:buildSonic },
+  { id:'godzilla',name:'גודזילה',speed:9,jump:14,strong:true,resize:true,pow:'גדילה עד פי 300 ושאגה',build:buildGodzilla },
+  { id:'goku',name:'גוקו סופר סאיין בלו',speed:15,jump:15,fly:true,strong:true,pow:'טיסת טורבו ואיסוף טבעות',build:buildBlue },
 );
 const TONY_SUIT = iron({ motion: 'agile', legs: '#b3121b', feet: '#d4a017', hips: '#d4a017', torso: '#b3121b', arms: '#b3121b', hands: '#d4a017', headColor: '#b3121b', gold: '#d4a017' });
 
@@ -2020,6 +2474,10 @@ const CITY = {
   west: 45,
   avenues: [53, 92, 113],
   streets: [-104, -55, -6, 23, 55, 98],
+  fort: { name:'טירת הענקים',x:2400,z:690,yaw:0,pitch:.4,color:'#ae83ed' },
+  reef: { name:'רחוב האננס',x:-480,z:29,yaw:0,pitch:.01,color:'#ffa34b' },
+  castle: { name:'טירת הקוביות', x:74, z:1, yaw:0, pitch:.04, color:'#ffb428' },
+  deck: { name:'מצפה הכוכבים', x:72.6, y:32.6, z:46, yaw:-.08, pitch:.015, color:'#91efff' },
   plaza: { name: 'כיכר טיימס', x: 74, z: 7, yaw: 0, color: '#ff8d45' },
   park: { name: 'סנטרל פארק', x: 75, z: 66, yaw: PI, color: '#a3f08b' },
   gateway: { name: 'העיר שמעבר לאי', x: 113, z: -116, yaw: 0, color: '#8ee9df' },
@@ -2116,6 +2574,11 @@ function cityBillboard(title, x, y, z, width, height, color, glow) {
   for (const side of [-1, 1]) {
     mesh(GEO.box, trim, world, x, y + height * 0.54 * side, z + 0.04, width + 0.30, 0.12, 0.24).castShadow = false;
   }
+  for(const side of [-1,1]){
+    const flare=pickupGlow(world,glow,y+side*height*0.54,width*0.78);
+    flare.position.set(x,flare.position.y,z+0.21);
+    flare.scale.y=1.05;
+  }
   CITY.signs.push({ trim, glow: new THREE.Color(glow) });
 }
 
@@ -2146,6 +2609,414 @@ function cityTaxiRoute(left, right, north, south) {
   route.lineTo(left + r, south); route.quadraticCurveTo(left, south, left, south - r);
   route.lineTo(left, north + r); route.quadraticCurveTo(left, north, left + r, north);
   return route;
+}
+
+// Reserve complete 60-unit city blocks so the procedural city never overlaps
+// these destinations or leaves collision boxes inside the courtyards.
+const reservedBlock=(ix,iz)=> (ix>=29 && ix<51 && iz>=-15 && iz<15) ||
+  (ix>=-10 && ix< -6 && iz>=-2 && iz<2);
+
+function makeCitadel(){
+  const root=new THREE.Group();
+  root.position.x=CITY.fort.x;
+  world.add(root);
+  root.visible=false;
+  const grass=mesh(new THREE.PlaneGeometry(1320,1800,22,30),mat('#64af8b'),root,0,0,0);
+  grass.rotation.x=-PI/2; grass.castShadow=false;
+  const path=mesh(GEO.box,mat('#e6b780'),root,0,.1,0,230,.4,1798);
+  path.castShadow=false;
+  const sides=[],pose=new THREE.Object3D();
+  // Each wall has its own timer. Reuse all GPU buffers during impacts.
+  for(let n=0;n<4;n++){
+    const group=new THREE.Group(); root.add(group); group.rotation.y=n*PI/2;
+    const pieces=[];
+    for(let col=-6;col<=6;col++){
+      const tower=Math.abs(col)===6;
+      if(tower && n%2)continue;
+      const count=tower?11:col%2?6:7;
+      for(let row=0;row<count;row++){
+        const paint=tower?['#3452ae','#4285d4']:['#7656be','#9374df'];
+        const color=row===count-1||row===4?'#ffbe36':Math.abs(col)<=1 && row<4?'#ba4854':paint[row%2];
+        pieces.push({x:col*60,y:23+row*46,z:360,color,tower,row});
+      }
+    }
+    const material=mat('#ffffff');
+    const bricks=new THREE.InstancedMesh(armorPlate,material,pieces.length);
+    const studs=new THREE.InstancedMesh(GEO.cyl,material,pieces.length*2);
+    for(const batch of [bricks,studs]){
+      batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      batch.frustumCulled=false;group.add(batch);
+    }
+    const caps=new THREE.Group();group.add(caps);
+    if(n%2===0)for(const sign of [-1,1]){
+      const x=sign*360;
+      mesh(GEO.cone,mat('#ca244c'),caps,x,566,360,117,132,117);
+      mesh(GEO.cyl,mat('#ffe07a'),caps,x,655,360,6,82,6);
+      mesh(GEO.box,mat('#ff386a'),caps,x+46,674,360,90,38,5);
+      pickupGlow(caps,'#ffdb76',703,68).position.set(x,703,360);
+    }
+    pieces.forEach((p,i)=>{
+      const tint=new THREE.Color(p.color);
+      bricks.setColorAt(i,tint); studs.setColorAt(i*2,tint);studs.setColorAt(i*2+1,tint);
+    });
+    function draw(age){
+      for(let i=0;i<pieces.length;i++){
+        const p=pieces[i];
+        const t=Math.max(0,age),f=Math.min(2,t);
+        const loose=1-THREE.MathUtils.smoothstep(t,4+p.row*.07,5+p.row*.07);
+        const airborne=Math.max(18-p.y,p.vy*f-315*f*f);
+        pose.position.set(p.x+p.vx*f*loose,p.y+airborne*loose,360+p.vz*f*loose);
+        pose.rotation.set(p.spin*f*loose,0,p.spin*.6*f*loose);
+        pose.scale.set(54,41,p.tower?76:44);
+        pose.updateMatrix();bricks.setMatrixAt(i,pose.matrix);
+        pose.scale.set(19,9,19);
+        for(let k=0;k<2;k++){
+          pose.position.set(k?15:-15,26,0).applyQuaternion(pose.quaternion);
+          pose.position.x+=p.x+p.vx*f*loose;pose.position.y+=p.y+airborne*loose;
+          pose.position.z+=360+p.vz*f*loose;
+          pose.updateMatrix();studs.setMatrixAt(i*2+k,pose.matrix);
+        }
+      }
+      bricks.instanceMatrix.needsUpdate=studs.instanceMatrix.needsUpdate=true;
+    }
+    function reset(){
+      for(const p of pieces){
+        p.vx=rand(-130,130)+p.x*.24;p.vy=rand(270,535);p.vz=rand(-195,195);p.spin=rand(-5,5);
+      }
+      caps.visible=true;draw(0);
+    }
+    reset();
+    sides.push({group,draw,reset,caps,age:-1,dx:Math.round(Math.sin(n*PI/2)),dz:Math.round(Math.cos(n*PI/2))});
+  }
+  function restore(){for(const s of sides){s.age=-1;s.reset();s.group.visible=true;}}
+  function update(dt){
+    const x=P.pos.x-root.position.x,z=P.pos.z;
+    root.visible=Math.abs(x)<1600 && Math.abs(z)<1800;
+    if(!root.visible)return;
+    for(const s of sides){
+      const normal=x*s.dx+z*s.dz,along=x*s.dz-z*s.dx;
+      const reach=clamp(P.h*.19,4,155);
+      const touching=Math.abs(normal-360)<reach+24 && Math.abs(along)<390+reach;
+      if(s.age<0 && touching){
+        s.age=0;s.caps.visible=false;
+        sfx(140,.7,'triangle',.16,-108);sfx(510,.32,'sine',.08,350);
+        showHulkPulse(P.pos.y,'#ffe663');
+      }
+      if(s.age>=0){
+        if(touching && s.age>=4)s.age=4;
+        else s.age+=dt;
+        s.draw(s.age);
+        if(s.age>5.8){s.age=-1;s.reset();if(Math.abs(normal-360)<800)sfx(690,.24,'sine',.045,330);}
+      }
+    }
+  }
+  function sightline(){
+    if(!root.visible)return;
+    for(const s of sides){
+      const front=(P.pos.x-root.position.x)*s.dx+P.pos.z*s.dz-360;
+      const eye=(camera.position.x-root.position.x)*s.dx+camera.position.z*s.dz-360;
+      s.group.visible=s.age>=0 || front*eye>=0;
+    }
+  }
+  return {update,restore,sightline,sides};
+}
+// A sandy block west of the island. Local +Z faces the promenade.
+function buildReef(){
+  const district=new THREE.Group();world.add(district);
+  district.visible=false;district.position.x=CITY.reef.x;
+  const box=(x,y,z,w,h,d,c)=>mesh(GEO.box,mat(c),district,x,y,z,w,h,d);
+  const oval=(x,y,z,w,h,d,c)=>mesh(GEO.sph,mat(c),district,x,y,z,w,h,d);
+  const pipe=(x,y,z,w,h,c)=>mesh(GEO.cyl,mat(c),district,x,y,z,w,h,w);
+  const rim=new THREE.TorusGeometry(1,.19,8,24);
+  function windowAt(x,y,z,r){
+    mesh(rim,mat('#91c9ed'),district,x,y,z,r,r,r);
+    mesh(GEO.sph,mat('#26ceff',false,{emissive:0x08759f}),district,x,y,z,r*1.7,r*1.7,r*.52);
+    pickupGlow(district,'#54eaff',y,4*r).position.set(x,y,z+.35);
+  }
+  function wall(x,w,h,z,d){
+    const center=CITY.reef.x+x;
+    addSolid(center-w/2,center+w/2,0,h,z-d/2,z+d/2);
+  }
+  box(0,-.48,0,240,1,240,'#ebcb90');
+  box(0,.04,10,85,.05,5,'#edab7e');
+  // Orange diamond tiles, portholes, a bent chimney and green leaf crown.
+  const skin=canvasTex(512,256,g=>{
+    g.fillStyle='#ff9523';g.fillRect(0,0,512,256);
+    for(let i=-1;i<14;i++)for(let j=0;j<10;j++){
+      const x=42*i+(j%2)*21,y=j*28;
+      g.beginPath();g.moveTo(x,y-28);g.lineTo(x+21,y);g.lineTo(x,y+28);g.lineTo(x-21,y);g.closePath();
+      g.strokeStyle='#c65613';g.lineWidth=2;g.stroke();
+      g.fillStyle='#e67417';g.beginPath();g.arc(x,y,5,0,PI*2);g.fill();
+    }
+  });
+  mesh(new THREE.SphereGeometry(.5,24,18),new THREE.MeshPhongMaterial({map:skin}),district,9,6,0,12,16,12);
+  wall(9,10,14,0,10);
+  for(let i=0;i<10;i++){
+    const a=i*PI/5;
+    const leaf=mesh(GEO.cone,mat(i%2?'#20ad5e':'#128056'),district,9+Math.cos(a)*2,15,Math.sin(a)*2,2.8,8,2.8);
+    leaf.rotation.set(Math.sin(a)*.78,0,-Math.cos(a)*.78);
+  }
+  mesh(GEO.cone,mat('#6be146'),district,9,17,0,3.6,9,3.6);
+  box(9,1.8,5.62,3.35,3.6,.92,'#3897c2');oval(9,3.48,5.62,3.35,3.3,.92,'#77dafe');
+  windowAt(6.4,7.7,5.34,1.18);windowAt(12.85,4,4.39,.84);
+  pipe(14.8,10,0,.75,4,'#abc6dc');box(14,8.4,0,2.1,.75,.75,'#abc6dc');
+  // Basalt head with a stepped brow and two glowing round windows.
+  const rock='#244971';
+  box(-6,7,0,8.7,14,8,rock);wall(-6,9,15,0,8);
+  box(-6,13.9,0,10,2,9,'#183450');
+  for(const side of [-1,1]){
+    box(-6+side*4.72,8,0,1,4,3,'#416993');
+    windowAt(-6+side*2,10.4,4.4,1.38);
+    box(-6+side*3,15.3,0,1.4,.8,7,rock);
+  }
+  box(-6,11.95,4.45,8.9,.85,1.3,'#345777');
+  box(-6,8.35,4.9,1.27,5.2,1.85,'#4d7395');
+  box(-6,1.8,4.24,3.4,3.6,.56,'#d58430');oval(-6,3.6,4.24,3.4,3.6,.56,'#ffc34e');
+  oval(-19,0,0,12,12,11,'#924e36');wall(-19,11,5.6,0,10);
+  pipe(-19,6.6,0,.24,2.5,'#efaf35');box(-19,7.5,0,2.9,.2,.27,'#ffc844');
+  // Barrel roof, open entrance, maritime flags and shell sign.
+  const wood='#984a28',cyan='#37baca';
+  for(const side of [-1,1]){
+    box(29+side*5,3,5,6.4,6,.58,cyan);wall(29+side*5,6.4,6,5,.58);
+    box(29+side*8,3,0,.55,6,10,wood);wall(29+side*8,.55,6,0,10);
+    for(const u of [2,5,8])box(29+side*u,3,5.36,.35,6,.45,wood);
+  }
+  box(29,3,-5,16,6,.5,wood);wall(29,16,6,-5,.5);
+  box(29,2,-2,11,1.8,2,'#d47a40');wall(29,11,2.9,-2,2);
+  for(let i=0;i<13;i++){
+    const a=(i+.5)*PI/13;
+    box(29,6+5*Math.sin(a),5*Math.cos(a),16.6,1.34,.52,i%2?'#c5763b':'#e49751').rotation.x=-a;
+  }
+  for(let i=-2;i<=2;i++){
+    const x=29+i*3,y=6.6+i*i*.42;
+    box(x,y,5.55,2.15,2.15,.2,['#f52e45','#ffda33','#2185ed','#f63639','#ffd632'][i+2]).rotation.z=i*.17;
+    box(x,y,5.69,.61,1.92,.12,i===-1?'#171d3c':'#fffbea').rotation.z=i*.17;
+  }
+  harborSign(district,'KRUSTY KRAB',29,9.35,4.5,11,2.3,'#ad3629');
+  pipe(19.5,4,6,.4,8,wood);
+  for(let i=-2;i<=2;i++)oval(19.5+i*.84,8.5-i*i*.27,6,2.5,4,.9,'#ffa9c7').rotation.z=-i*.25;
+  harborSign(district,'המזללה',19.5,8.1,6.6,5.6,1.55,'#c34262');
+  // Local decorations and floating jellyfish.
+  const jellies=[];
+  for(const x of [-25,-13,1,16,39]){
+    const j=new THREE.Group();district.add(j);j.position.set(x,3,7);
+    mesh(GEO.sph,mat('#ff63ce',false,{emissive:0x9f1e6a}),j,0,0,0,2.4,1.7,2.4);
+    for(let i=-1;i<=1;i++)mesh(GEO.cyl,mat('#ffafe9'),j,i*.54,-1,0,.17,1.6,.17);
+    pickupGlow(j,'#ff68df',0,4);
+    jellies.push(j);
+  }
+  return ()=>{
+    district.visible=Math.abs(P.pos.x-CITY.reef.x)<(aerialView?970:340) && Math.abs(P.pos.z)<(aerialView?970:340);
+    if(district.visible)jellies.forEach((j,i)=>{j.position.y=3.2+.7*Math.sin(time*1.6+i);j.rotation.z=.16*Math.sin(time+i);});
+  };
+}
+
+// A reusable breakaway castle. Only two instanced draws for the bricks and studs.
+// Its debris is cosmetic, so it never traps players or changes the city's colliders.
+function makePlazaFort() {
+  const group = new THREE.Group();
+  group.position.set(CITY.plaza.x, 0, -12);
+  world.add(group);
+  const pieces = [], dummy = new THREE.Object3D();
+  const palette = ['#5143ca','#2582fa','#00dbdb','#ffca24','#ff7938','#ee3674'];
+  for (let col=-4; col<=4; col++) {
+    const tower = Math.abs(col)>=3;
+    const rows = tower ? 12 : 7;
+    for (let row=0; row<rows; row++) {
+      // Leave narrow windows and cap each turret with a gold crown.
+      if(tower && (row===8 || row===9) && Math.abs(col)===3)continue;
+      if(!tower && row===6 && Math.abs(col)===1)continue;
+      const color = row===rows-1 ? '#ffcc35' : palette[row%6];
+      pieces.push({x:col*1.12, y:0.36+row*0.69, color,
+        pos:new THREE.Vector3(), vel:new THREE.Vector3(), spin:0, angle:0});
+    }
+  }
+  const plastic = new THREE.MeshPhongMaterial({shininess:80, specular:0x555555});
+  const blocks = new THREE.InstancedMesh(armorPlate, plastic, pieces.length);
+  const caps = new THREE.InstancedMesh(GEO.cyl, plastic, pieces.length*2);
+  for (const batch of [blocks,caps]) {
+    batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    batch.frustumCulled=false;
+    batch.castShadow=batch.receiveShadow=true;
+    group.add(batch);
+  }
+  pieces.forEach((p,i)=>{
+    const color = new THREE.Color(p.color);
+    blocks.setColorAt(i,color);
+    caps.setColorAt(2*i,color); caps.setColorAt(2*i+1,color);
+    p.pos.set(p.x,p.y,0);
+  });
+  function draw() {
+    pieces.forEach((p,i)=>{
+      dummy.position.copy(p.pos);
+      dummy.rotation.set(p.angle*0.64,p.angle*0.31,p.angle);
+      dummy.scale.set(1.01,0.61,0.96);
+      dummy.updateMatrix(); blocks.setMatrixAt(i,dummy.matrix);
+      dummy.scale.set(0.36,0.16,0.36);
+      for(let j=0;j<2;j++){
+        dummy.position.set(j?0.28:-0.28,0.39,0).applyQuaternion(dummy.quaternion).add(p.pos);
+        dummy.updateMatrix(); caps.setMatrixAt(2*i+j,dummy.matrix);
+      }
+    });
+    blocks.instanceMatrix.needsUpdate=caps.instanceMatrix.needsUpdate=true;
+  }
+  draw();
+  const crowns=new THREE.Group();
+  group.add(crowns);
+  for(const side of [-1,1]){
+    const x=side*3.92;
+    mesh(GEO.cyl,mat('#ffc332'),crowns,x,8.32,0,2.95,.46,2.95);
+    mesh(GEO.cone,mat('#4933cc'),crowns,x,10,0,3.25,3.14,3.25);
+    mesh(GEO.cyl,mat('#ffdd65'),crowns,x,12,0,.11,2.15,.11);
+    mesh(GEO.box,mat('#ff3266'),crowns,x+side*.99,12.43,0,2,1,.13);
+    mesh(GEO.sph,mat('#ffeb85'),crowns,x,13.16,0,.36,.36,.36);
+  }
+  const beacons = [-1,1].map(side=>{
+    const glow=pickupGlow(group,'#ffbb42',13.16,2.4);
+    glow.position.x=side*3.92;
+    return glow;
+  });
+  const bounds = new THREE.Box3(new THREE.Vector3(69,0,-12.55),new THREE.Vector3(79,8.5,-11.45));
+  const hit = new THREE.Vector3();
+  let age=-1;
+  function breakApart() {
+    age=0;
+    for (const p of pieces) {
+      p.vel.set(p.x*0.85+rand(-3,3),rand(4,10),rand(-7,5));
+      p.spin=rand(-9,9);
+    }
+    crowns.visible=false;
+    for (const glow of beacons) glow.visible=false;
+    burstSparkle(74,2,-12,14,palette);
+    sfx(165,0.28,'triangle',0.12,-125);
+    sfx(670,0.18,'sine',0.06,460);
+  }
+  function laser(ray,length) {
+    if(age<0 && ray.intersectBox(bounds,hit) && hit.distanceTo(ray.origin)<length &&
+       (hit.y<4.85 || Math.abs(hit.x-74)>2.8)) breakApart();
+  }
+  function update(dt,landed) {
+    const dx=Math.abs(P.pos.x-74), dz=Math.abs(P.pos.z+12);
+    group.visible=dx<140 && dz<140;
+    const radius=Math.min(9,Math.max(0.7,P.h*0.32));
+    const near=dx<5+radius && dz<0.6+radius && P.pos.y<(dx>2.8?8.5:4.85);
+    if(age<0) {
+      for(const glow of beacons)glow.scale.setScalar(2.2+0.35*Math.sin(time*4));
+      if(near || (landed && P.pos.y<1 && Math.hypot(Math.max(0,dx-5),dz)<6)) breakApart();
+      else return;
+    }
+    // Hold while someone is standing in the footprint. Reassemble bottom first.
+    if(age>=3 && age<4.4 && near) { age=3; return; }
+    else age+=dt;
+    for (const p of pieces) {
+      if(age<3) {
+        p.vel.y-=21*dt;
+        p.pos.addScaledVector(p.vel,dt);
+        p.angle+=p.spin*dt;
+        if(p.pos.y<0.4) {
+          p.pos.y=0.4; p.vel.y*=-0.34;
+          p.vel.x*=0.68; p.vel.z*=0.68; p.spin*=0.6;
+          p.angle*=0.72;
+        }
+      } else {
+        const t=clamp((age-3-p.y*0.088)/0.64,0,1);
+        if(!t)continue;
+        const k=t===1?1:1-Math.exp(-7*t*dt);
+        p.pos.x+=(p.x-p.pos.x)*k; p.pos.z*=1-k;
+        p.pos.y+=(p.y+2*Math.sin(PI*t)-p.pos.y)*k;
+        p.angle*=1-k;
+      }
+    }
+    draw();
+    if(age>4.4){
+      age=-1;
+      crowns.visible=true;
+      for(const glow of beacons)glow.visible=true;
+      if(dx<24 && dz<24)sfx(880,0.2,'sine',0.05,440);
+    }
+  }
+  function restore(){
+    age=-1; crowns.visible=group.visible=true;
+    for(const glow of beacons)glow.visible=true;
+    for(const p of pieces){p.pos.set(p.x,p.y,0);p.angle=0;}
+    draw();
+  }
+  return {update,laser,restore};
+}
+
+// Custom toy skyline. Reuse the original street footprints, with solid roof
+// extensions and two shared instance batches for trim, windows and studs.
+function buildDawnSkyline() {
+  const parts=[], studs=[];
+  const panel=(x,y,z,w,h,d,color,angle=0)=>parts.push({x,y,z,w,h,d,color,angle});
+  const pegs=(x,y,z,n,color)=>{
+    for(let i=0;i<n;i++)studs.push({x:x+(i-(n-1)/2)*1.15,y:y+0.16,z,w:0.74,h:0.32,d:0.74,color,angle:0});
+  };
+  const beacon=(x,y,z,color)=>{
+    mesh(GEO.sph,mat(color,false,{emissive:color}),world,x,y,z,.68,.68,.68);
+    pickupGlow(world,color,y,3.5).position.set(x,y,z);
+  };
+  const white='#f4f1e8',gold='#ffbb38',ink='#202443';
+  // Daily Bugle: fluted office facade, newspaper masthead and broadcast mast.
+  cityBuilding(62.5,-25,8.8,15,9,['#d5dbe6','#374261','#546888','#b1ddff'],21);
+  for(let i=-3;i<=3;i++)panel(62.5+i*1.2,17.7,-15.82,.32,11.6,.56,white);
+  for(let i=0;i<4;i++)panel(62.5,23+i*2.3,-16.75,9.3,.4,1.9,white);
+  panel(62.5,30.3,-25,10,.6,16,ink);
+  harborSign(world,'DAILY BUGLE',62.5,32.2,-17,11.6,3.4,'#c51c38');
+  for(const x of [59,66])panel(x,31.6,-17.4,.28,3.2,.28,ink);
+  panel(62.5,35,-24,.36,9,.36,white);
+  for(let i=0;i<3;i++)panel(62.5,36+i*1.25,-24,3-i*.62,.18,.22,white);
+  beacon(62.5,39.6,-24,'#ff384f');
+  // Oscorp: dark stepped lab, bright green chevrons and twin aerials.
+  cityBuilding(66,-41.5,10,8,16,['#172637','#112032','#187469','#69ef8a'],30);
+  for(let i=0;i<3;i++){
+    panel(66,33+i*5,-37.1,11,1.45,.55,'#8ee533',.34);
+    panel(71.2,33+i*5,-41.5,.52,1.45,8.6,'#62c33d');
+  }
+  panel(66,46.4,-41.5,11,.8,9,ink);
+  harborSign(world,'OSCORP',66,45,-36.6,10,2.3,'#17462c');
+  for(const side of [-1,1]){
+    const x=66+side*3,h=side===1?8:4;
+    panel(x,46.8+h/2,-41.5,.4,h,.4,white);
+    beacon(x,46.8+h,-41.5,'#baff49');
+  }
+  // Baxter Building: twin white fins and a launch pad with a toy rocket.
+  cityBuilding(82,-42,10,11,18,['#3481bd','#12386a','#339de1','#adefff'],34);
+  for(const x of [77.4,86.6])panel(x,27,-36,1.58,54,2,white);
+  for(let i=0;i<6;i++)panel(82,28+i*4.6,-35.7,8.5,.68,1.1,white);
+  panel(82,52.4,-42,11,.8,12,white);
+  pegs(82,52.8,-37.4,8,white);
+  harborSign(world,'4',82,44,-34.9,5.6,5.6,'#095ecd');
+  mesh(GEO.cyl,mat(white),world,82,56.7,-42,2.7,7.8,2.7);
+  mesh(GEO.cone,mat('#f45834'),world,82,62.2,-42,2.8,3.2,2.8);
+  for(const side of [-1,1])panel(82+side*1.55,54.8,-42,.85,3.4,1.3,'#f04b33',side*.31);
+  mesh(GEO.sph,mat('#25bfff'),world,82,58.3,-40.71,1.3,1.3,.42);
+  // Fisk Tower: copper piers, dark blue glass, stepped gold crown.
+  cityBuilding(100,-27,9,16,14,['#c56428','#472b32','#274978','#879ada'],23);
+  for(const x of [95.8,104.2])panel(x,19,-18.57,1.45,38,1.46,'#cc6527');
+  for(let i=0;i<6;i++)panel(100,14+i*4.5,-18.24,10.4,.54,.7,gold);
+  for(let i=0;i<3;i++)panel(100,37.5+i,-27,11-i*2,1,18-i*2,i===1?ink:gold);
+  harborSign(world,'FISK',100,35,-17.75,8.7,3.3,'#40242a');
+  pegs(100,40,-21,5,gold);
+  mesh(GEO.sph,mat(gold),world,100,41,-27,3.2,3.2,3.2);
+  // Observatory above the park-facing row, with a clear northward sightline.
+  cityBuilding(72.6,46,6.8,6,21.57,['#325786','#162349','#506dd1','#9aecfc'],10.43);
+  brick(72.6,32,46,12,.6,10,'#3b4278',{studs:false});
+  for(const side of [-1,1]){
+    panel(72.6+side*5.8,32.85,46,.3,.5,10,'#63fafa');
+    beacon(72.6+side*5.8,33.3,41.3,'#80ffff');
+  }
+  addHarborStop('starDeck',72.6,39,'לעלות למצפה הכוכבים',()=>travelToPlace(CITY.deck));
+  for(const [list,geo] of [[parts,GEO.box],[studs,GEO.cyl]]){
+    const batch=new THREE.InstancedMesh(geo,mat('#ffffff'),list.length);
+    const pose=new THREE.Object3D();
+    list.forEach((p,i)=>{
+      pose.position.set(p.x,p.y,p.z); pose.scale.set(p.w,p.h,p.d);
+      pose.rotation.z=p.angle; pose.updateMatrix();
+      batch.setMatrixAt(i,pose.matrix); batch.setColorAt(i,new THREE.Color(p.color));
+    });
+    batch.frustumCulled=false; world.add(batch);
+  }
 }
 
 function buildExploreCity() {
@@ -2204,6 +3075,7 @@ function buildExploreCity() {
       mesh(GEO.cone, mat('#4b4e68'), world, x + 1.6, h + 2.94, 44.4, 2.52, 0.68, 2.52);
     }
   }
+  buildDawnSkyline();
   // Keep the established roof bridge connected to the two roofs.
   cityBuilding(64, 30, 8, 8, 8, stone);
   cityBuilding(88, 40, 8, 8, 8, sand);
@@ -2227,6 +3099,7 @@ function buildExploreCity() {
 
   for (const [x, z] of [[57.8,-11],[57.8,12],[87,-10],[86,-34],[96,-11],[86,18],[59,56],[87,59],[96,-59]]) {
     mesh(GEO.cyl, mat('#304151'), world, x, 1.65, z, 0.22, 3.3, 0.22);
+    pickupGlow(world,'#ffc15a',3.33,2.8).position.set(x,3.33,z);
     mesh(GEO.sph, mat('#ffeab4', false, { emissive: 0xffc973 }), world, x, 3.33, z, 0.53, 0.46, 0.53).castShadow = false;
   }
   for (const [x, z] of [[57,-12],[87.7,-1.6],[96.2,-50.5]]) {
@@ -2680,14 +3553,21 @@ function buildCityChunk(ix, iz, scenery=false) {
   return { x, z, group, skyline, landmarkSkyline, bounds, buildings, parks, colliders, landmark, tramps: chunkTramps, floaters };
 }
 
+let streamedRadius=0;
 function streamOuterCity(x, z) {
   const ix = Math.floor(x / CITY_CHUNK), iz = Math.floor(z / CITY_CHUNK);
-  if (ix === cityChunkX && iz === cityChunkZ) return;
-  cityChunkX = ix; cityChunkZ = iz;
+  // In giant mode the panorama draws the streets. Keep just the nearest
+  // blocks for the minimap and restore the full playable grid on descent.
+  const tiles=P.h>200?1:cityChunkRadius;
+  if (tiles===streamedRadius && ix === cityChunkX && iz === cityChunkZ) return;
+  // Keep the nearby collision grid stable during small steps across a seam.
+  if (tiles===streamedRadius && aerialView && Math.abs(x-(cityChunkX+0.5)*CITY_CHUNK)<CITY_CHUNK*0.7 &&
+      Math.abs(z-(cityChunkZ+0.5)*CITY_CHUNK)<CITY_CHUNK*0.7) return;
+  cityChunkX = ix; cityChunkZ = iz; streamedRadius=tiles;
   const keep = new Set();
-  for (let dx = -cityChunkRadius; dx <= cityChunkRadius; dx++) {
-    for (let dz = -cityChunkRadius; dz <= cityChunkRadius; dz++) {
-      if (!isIslandChunk(ix + dx, iz + dz)) keep.add((ix + dx) + ',' + (iz + dz));
+  for (let dx = -tiles; dx <= tiles; dx++) {
+    for (let dz = -tiles; dz <= tiles; dz++) {
+      if (!isIslandChunk(ix + dx, iz + dz) && !reservedBlock(ix+dx,iz+dz)) keep.add((ix + dx) + ',' + (iz + dz));
     }
   }
   const removed = new Set();
@@ -3951,6 +4831,7 @@ const firstCharacter = CHARS.findIndex(c => c.id === 'krabs');
 const P = { ci: firstCharacter, c: CHARS[firstCharacter], m: null, pos: new THREE.Vector3(0, 0, 30), vel: new THREE.Vector3(), prevY: 0, yaw: PI, r: 0.5, h: 2.4,
   onGround: true, wasGround: true, jumps: 1, celebrate: 0, fuel: 100, armor: 0, assembly: null, flying: false, atkT: 0, safe: new THREE.Vector3(0, 0, 30) };
 function setCharacter(i, keepPos) {
+  clearFlight();
   clearAssembly();
   clearWebZip();
   const old = P.m; if (old) scene.remove(old.root);
@@ -3977,6 +4858,9 @@ const canPushHeavy = () => P.c.strong || isHulkbuster();
 // Each press makes the Hulkbuster bigger; the last size is the golden Super Hulkbuster.
 // Hulkbuster grows to a real giant; the Green Giant, Mr. Krabs, Patrick and SpongeBob grow a little with X.
 const GROW_SETS = {
+  godzilla:{sizes:[1,3,10,30,120,300],titanLevel:4,aura:'#42dbff',
+    names:['גודזילה','גודזילה ×3','גודזילה ×10','גודזילה ×30','מגה גודזילה ×120','גודזילה קוסמית ×300'],
+    superToast:'גודזילה קוסמית פי 300!'},
   patrick: { sizes:[1,1.35,1.75,8,24,110], titan:'patrick', aura:'#ff87be',
     names:['פטריק','פטריק גדול','פטריק ענק','פטריק בגובה בית','פטריק מעל העיר','פטריק החזק'],
     superLabel:'💪 פטריק החזק', superToast:'💪 פטריק החזק!' },
@@ -3985,8 +4869,8 @@ const GROW_SETS = {
   sponge: { sizes:[1,1.35,1.75,8,24,110], titan:'sponge', aura:'#73ffff',
     names:['בובספוג','בובספוג גדול','בובספוג ענק','גדול כמו בית','גבוה מעל העיר','סופר מגה בובספוג'],
     superLabel:'🫧 סופר מגה בובספוג', superToast:'🫧 סופר מגה בובספוג!' },
-  hulk: { sizes: [1.5, 3, 8, 16, 30, 120], names: ['הלק באסטר', 'הלק באסטר גדול', 'הלק באסטר ענק', 'הלק באסטר בגודל בניין', 'סופר הלק באסטר','מגה סופר הלק באסטר'],
-    superLevel:4, titan:'hulk', aura:'#ffab45', superLabel:'⚡ מגה סופר הלק באסטר', superToast:'⚡ מגה סופר הלק באסטר!' },
+  hulk: { sizes: [1.5, 3, 8, 16, 30, 120, 240], titanLevel:5, names: ['הלק באסטר', 'הלק באסטר גדול', 'הלק באסטר ענק', 'הלק באסטר בגודל בניין', 'סופר הלק באסטר','מגה סופר הלק באסטר','הלק באסטר קוסמי'],
+    superLevel:4, titan:'hulk', aura:'#ffab45', superLabel:'הלק באסטר קוסמי ×240', superToast:'הלק באסטר קוסמי ×240!' },
   small: { sizes: [1, 1.35, 1.75] },
   // Hulk keeps growing until he is as big as the city.
   greenHulk: { sizes: [1, 2, 4, 8, 16, 28], names: ['האלק', 'האלק גדול', 'האלק ענק', 'האלק ענק מאוד', 'האלק בגודל בניין', 'סופר האלק'],
@@ -4064,11 +4948,18 @@ function growHulkbuster(direction = 1) {
   const next = P.c.resize ? clamp(P.grow + direction, 0, max) : P.grow >= max ? 0 : P.grow + 1;
   if (next === P.grow) return;
   if (P.c.resize && next < P.grow && giantWalk() && !growFits(cfg.sizes[next])) {
-    toast('עברו למקום פתוח כדי להקטין את ונום', 2); return;
+    toast('עברו למקום פתוח כדי להקטין את הדמות', 2); return;
   }
   if (next > P.grow && !growFits(cfg.sizes[next])) { toast('כאן צפוף מדי לגדול. צאו למקום פתוח! ✨', 3); return; }
   P.growAnim = { from: growSize(), to: cfg.sizes[next], t: 0, level: next, swapped: false };
-  if(cfg.titan && (next===max || P.m.base)) {
+  if(P.c.id==='godzilla' && next>P.grow){
+    const f=168-next*14;
+    sfx(f,.93,'sawtooth',.065,-f*.64);
+    sfx(f*.51,1.25,'triangle',.14,-f*.31);
+    sfx(f*1.97,.54,'sawtooth',.034,f*.83);
+  }
+  if(cfg.titan && (next>=(cfg.titanLevel??max) || P.m.base)) {
+    P.growAnim.enlarge=!!P.m.base && next>P.grow;
     P.growAnim.titan=true;
     sfx(next===max?70:480,1.4,'triangle',0.1,next===max?410:-410);
   }
@@ -4088,13 +4979,13 @@ function growHulkbuster(direction = 1) {
   }
   refreshPlayerArmor();
 }
-// Robo-Heart's heart pulse: a pink ring that pulls nearby coins in.
+// Heartbreaker keeps the original treasure pulse.
 let heartPulseAt = -10;
 function heartPulse() {
   if (time - heartPulseAt < 1.2) return;
   heartPulseAt = time;
-  showHulkPulse(P.pos.y, '#ff7ab6');
-  burstSparkle(P.pos.x, P.pos.y + 1.5, P.pos.z, 26, ['#ff7ab6', '#ffd6ea', '#ffffff', '#ffcf3a']);
+  showHulkPulse(P.pos.y, '#6cecff');
+  burstSparkle(P.pos.x, P.pos.y + 2.33, P.pos.z, 26, ['#72ccff', '#baffff', '#ffffff', '#ffcf3a']);
   [523, 659, 784].forEach((f, i) => setTimeout(() => sfx(f, 0.16, 'sine', 0.06), i * 80));
   let n = 0;
   for (const s of studs) {
@@ -4110,8 +5001,8 @@ function heartPulse() {
   let happy = 0;
   for (const f of flowers) if (Math.hypot(f.x - P.pos.x, f.z - P.pos.z) < 14) { f.spin = 1.5; happy++; }
   for (const gi of giants) if (Math.hypot(gi.x - P.pos.x, gi.z - P.pos.z) < 25) { talk(gi, 'גם אני שולח לך לב! 💗', 3); happy++; }
-  if (n) { toast(`💗 דופק הלב אסף ${n} אוצרות!`, 1.8); saveSoon(); }
-  else toast(happy ? '💗 בום-בום! כולם שמחים!' : '💗 בום-בום!', 1.4);
+  if (n) { toast(`⚡ גל האנרגיה אסף ${n} אוצרות!`, 1.8); saveSoon(); }
+  else toast(happy ? '💗 בום-בום! כולם שמחים!' : '⚡ פעימת אנרגיה!', 1.4);
 }
 // Shrinking sheds layers: armor plates peel off, drift away spinning and fade into sparkles
 // (the Hulk and others shed glowing flakes instead).
@@ -4190,18 +5081,18 @@ function updateGrow(dt) {
     const shrinking = g.to < g.from;
     g.t = Math.min(1, g.t + dt / (g.titan ? 2.1 : P.c.resize ? (Math.max(g.from,g.to)>18 ? 1.45 : 0.68) : shrinking ? SHRINK_SECONDS : 0.9));
     const k = g.t;
-    if ((P.c.resize || g.titan) && g.level===growMax() && !shrinking && Math.hypot(P.vel.x,P.vel.z)<0.1)
+    if (P.c.id!=='godzilla' && (P.c.resize || g.titan) && g.level===growMax() && !shrinking && Math.hypot(P.vel.x,P.vel.z)<0.1)
       P.yaw = lerpAngle(P.yaw,camYaw,1-Math.exp(-dt*5));
     let ease;
     if (g.titan) {
       ease = k*k*(3-2*k);
       const progress=shrinking?1-k:k;
       if(progress>=0.16 && !P.m.base) toggleTitan(true);
-      if(progress<0.16 && P.m.base) {
+      if(!g.enlarge && progress<0.16 && P.m.base) {
         toggleTitan(false);
         if(P.m.isSuper) swapHulkbusterModel(false);
       }
-      if(P.m.base) P.m.assemble(clamp((progress-0.16)/0.84,0,1));
+      if(P.m.base && !g.enlarge) P.m.assemble(clamp((progress-0.16)/0.84,0,1));
       const stage=Math.floor(progress*5);
       if (stage!==g.stage) {
         g.stage=stage;
@@ -4255,8 +5146,7 @@ function updateGrow(dt) {
       refreshPlayerArmor();
     }
   }
-  if (P.m.heartLight) P.m.heartLight.scale.setScalar(0.28 * (1 + Math.max(0, Math.sin(time * 6)) * 0.18 + Math.max(0, 1 - (time - heartPulseAt) * 2) * 0.6));
-  const auraColor = P.m.isSuper ? '#ffd84a' : (growCfg()?.aura && P.grow === growMax() && !P.growAnim) ? growCfg().aura : null;
+  const auraColor = isHulkbuster() && P.grow===6 ? '#67f7ff' : P.m.isSuper ? '#ffd84a' : (growCfg()?.aura && P.grow === growMax() && !P.growAnim) ? growCfg().aura : null;
   superAura.visible = !!auraColor;
   if (superAura.visible) {
     const sc = growSize();
@@ -4282,13 +5172,15 @@ function refreshGrowButton() {
   const max = growMax(), lvl = P.growAnim ? P.growAnim.level : P.grow || 0;
   const dots = '●'.repeat(lvl) + '○'.repeat(max - lvl);
   if (P.c.resize) {
-    b.textContent = lvl === max ? '⚡ מגה ×60' : lvl === max-1 ? '⚡ להפוך למגה ונום' : '⬆️ לגדול  ' + dots;
+    b.textContent = P.c.id==='godzilla'
+      ? (lvl===max?'גודל מרבי ×300':'לגדול ×'+growCfg().sizes[lvl+1])
+      : lvl === max ? '⚡ מגה ×60' : lvl === max-1 ? '⚡ להפוך למגה ונום' : '⬆️ לגדול  ' + dots;
     b.disabled = !!P.growAnim || lvl === max;
     b.classList.toggle('max',lvl === max);
     return;
   }
   const label = lvl===max ? '⬇️ לחזור לגודל רגיל' : lvl+1===growCfg().superLevel ? '⭐ סופר הלק באסטר' :
-    lvl===max-1 && growCfg().superLabel ? growCfg().superLabel : '⬆️ לגדול';
+    lvl+1===growCfg().titanLevel ? 'מגה סופר ×120' : lvl===max-1 && growCfg().superLabel ? growCfg().superLabel : '⬆️ לגדול';
   b.innerHTML = label
     + `<span id="growDots">${dots}</span>`;
   b.classList.toggle('max', lvl >= max && !P.growAnim);
@@ -4297,6 +5189,13 @@ function refreshGrowButton() {
 const transformAction = () => P.c.suit ? ARMOR_ACTIONS[P.armor] : P.c.shift === 'greenHulk' ? 'להפוך להאלק' : 'לחזור לברוס';
 
 function refreshPlayerArmor() {
+  $('tJump').textContent=P.c.id==='goku'?'לעלות':'קפיצה';
+  if(P.c.id==='goku'){
+    flightHUD();refreshGrowButton();
+    const b=$('bArmor');b.disabled=false;b.classList.remove('hidden');b.textContent='לרדת';
+    $('tAct').textContent='טורבו';
+    return;
+  }
   const tony = P.c.suit;
   if(P.c.id==='sonic'){
     const form=SONIC_FORMS[racer.level], next=SONIC_FORMS[(racer.level+1)%3];
@@ -4308,7 +5207,7 @@ function refreshPlayerArmor() {
     if(!touchMode)$('charPow').textContent+= ' • '+actName()+' '+next.name;
     return;
   }
-  if(!cosmic.ready)$('tAct').textContent='פעולה';
+  if(!cosmic.ready)$('tAct').textContent=P.c.resize?'להקטין':'פעולה';
   $('charName').textContent = canGrow() && P.grow ? growNameAt(P.grow) : tony ? ARMOR_NAMES[P.armor] : P.c.name;
   $('charPow').textContent = P.m.base && P.c.id==='patrick' ? '💥 קפצו כדי להרעיד את העיר' :
     P.m.base ? (isHulkbuster() ? '🚀 החזיקו קפיצה להפעלת המנועים' : '🫧 קפיצה כפולה וריחוף') :
@@ -4524,8 +5423,8 @@ function readInput() {
   if (gp) {
     mx += gp.lx + (gp.right ? 1 : 0) - (gp.left ? 1 : 0); my += -gp.ly + (gp.up ? 1 : 0) - (gp.down ? 1 : 0);
     held.jump = held.jump || gp.a;
-    // B grows the Hulkbuster; for everyone else it is an action button like X.
-    if (growsWithG()) held.grow = held.grow || gp.bb; else held.act = held.act || gp.bb;
+    // B controls growth or descent, otherwise it doubles as X.
+    if (growsWithG() || P.c.id==="goku") held.grow = held.grow || gp.bb; else held.act = held.act || gp.bb;
     held.act = held.act || gp.x;
     held.next = held.next || gp.rb || (gp.rt && !isHulkbuster()); held.prev = gp.lb || gp.lt;
     camInput -= gp.rx * 1.6; camPitchInput = gp.ry;
@@ -4540,6 +5439,7 @@ function readInput() {
       if (edge('back') || (edge('y') && state === 'pick')) onKey('Escape');
     } else if (edge('y')) openPick();
     else if (edge('back')) onKey('KeyH');
+    else if(edge('r3') && freeExplore)nextPlanet();
     else if (edge('r3') && !freeExplore) askBuddy();
     if (edge('start')) onKey('Escape');
     padPrev = gp;
@@ -4576,7 +5476,10 @@ addEventListener('pointermove', e => {
   }else{
     camYaw-=dx*0.006;
     if(chest.active)chest.pitch=clamp(chest.pitch-dy*0.006,-1.54,1.54);
-    else camPitch=clamp(camPitch+dy*0.004,0.08,1.15);
+    else {
+      camPitch=clamp(camPitch+dy*0.004,freeExplore?-.54:.08,1.15);
+      if(skyIndex>=0)leavePlanet();
+    }
   }
   lastCamInput=time;
 });
@@ -4611,7 +5514,7 @@ let AC = null;
 const soundSettings = GameTools.audioSettings();
 const padViewer = GameTools.gamepadView([
   ['סטיק שמאלי / חיצים','תנועה'],['סטיק ימני','סיבוב והטיית מצלמה'],['A','קפיצה / טיסה'],
-  ['X','פעולה'],['B','הלק באסטר: לגדול (אחרים: פעולה)'],['Y','בחירת דמות'],['LB / LT · RB','דמות קודמת / הבאה'],['RT','הלק באסטר • החזיקו וכוונו עם הסטיק הימני'],
+  ['X',freeExplore?'פעולה או הקטנה של גודזילה וונום':'פעולה'],['B',freeExplore?'גדילה או פעולה':'הלק באסטר: לגדול (אחרים: פעולה)'],['Y','בחירת דמות'],['LB / LT · RB','דמות קודמת / הבאה'],['RT','הלק באסטר • החזיקו וכוונו עם הסטיק הימני'],
   ...(freeExplore ? [['View','מפת העיר']] : [['View','הדרכה'],['R3','בקשת עזרה']]),
   ['Menu','עצירה'],
 ]);
@@ -4885,6 +5788,7 @@ function createChestLight(){
       box.min.set(s.minX,s.minY,s.minZ);box.max.set(s.maxX,s.maxY,s.maxZ);
       if(!box.containsPoint(origin) && ray.intersectBox(box,point))length=Math.min(length,origin.distanceTo(point));
     }
+    plazaFort?.laser(ray,length);
     ray.at(length,end);
     const pulse=1+0.1*Math.sin(time*25);
     layers.forEach((layer,i)=>{
@@ -4911,7 +5815,7 @@ function updateCosmic(dt) {
   const ready=!!P.m.emitters?.length && !P.growAnim && !P.assembly;
   if(ready!==cosmic.ready){
     cosmic.ready=ready;
-    if(P.c.id!=='sonic')$('tAct').textContent=ready?'לייזר':'פעולה';
+    if(P.c.id!=='sonic' && P.c.id!=='goku')$('tAct').textContent=ready?'לייזר':'פעולה';
     $('tAct').classList.toggle('charged',ready);
   }
   if(ready && pressed('act') && cosmic.time>=3.6){
@@ -4947,7 +5851,7 @@ function createStarlight(){
   const planet=new THREE.Group();group.add(planet);
   const bands=canvasTex(256,256,g=>{
     const grad=g.createLinearGradient(0,0,0,256);
-    ['#342566','#6945c5','#76bcff','#ffd7ad','#f490b9','#7968db','#35206a'].forEach((c,i)=>grad.addColorStop(i/6,c));
+    ['#a68556','#dfb77b','#f4d79f','#ffffd6','#edc887','#c49d78','#906847'].forEach((c,i)=>grad.addColorStop(i/6,c));
     g.fillStyle=grad;g.fillRect(0,0,256,256);
     const rng=cityChunkRandom(21,8);
     for(let i=0;i<56;i++){g.fillStyle=i%2?'#ffffff22':'#251a5426';g.fillRect(0,rng()*256,256,1+rng()*5);}
@@ -5000,6 +5904,7 @@ function createStarlight(){
   }};
 }
 
+let giantRun=0,runLens=0;
 function updatePlayer(dt) {
   updateCosmic(dt);
   updateChestInput(dt);
@@ -5010,6 +5915,13 @@ function updatePlayer(dt) {
   // movement relative to camera
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx;
   let mx = rx * move.x + fx * move.y, mz = rz * move.x + fz * move.y;
+  const blue=c.id==='goku';
+  if(blue){
+    flight.surge=Math.max(0,flight.surge-dt);
+    if(pressed('act'))sfx(185,.32,'triangle',.06,720);
+    flight.boost+=((held.act||flight.surge>0?1:0)-flight.boost)*(1-Math.exp(-dt*7));
+    if(held.act && Math.hypot(mx,mz)<.08){mx=fx;mz=fz;}
+  }
   const len = Math.hypot(mx, mz);
   const big = growSize();
   const sonic=c.id==='sonic';
@@ -5018,15 +5930,22 @@ function updatePlayer(dt) {
     racer.charge=len>0.08?Math.min(1,racer.charge+dt*1.55):0;
   }
   const sonicSpeed=cameraRoom?9:12+(SONIC_FORMS[racer.level].speed-12)*racer.charge;
-  const spd = sonic?sonicSpeed:(hulk ? 8 : c.speed * (P.armor === 1 ? 1.15 : 1)) * Math.min(2.5 + megaAmount()*4, 1 + (big - 1) * 0.1) * (P.flying && c.flyFast ? 1.4 : 1);
+  const inFort=freeExplore && Math.abs(P.pos.x-CITY.fort.x)<690 && Math.abs(P.pos.z)<900;
+  const baseSpeed = blue ? (cameraRoom?10:P.onGround?15:56+flight.boost*108+(flight.surge>0?44:0)) : sonic?sonicSpeed:(hulk ? 8 : c.speed * (P.armor === 1 ? 1.15 : 1)) * Math.min(2.5 + megaAmount()*4, 1 + (big - 1) * 0.1) * (P.flying && c.flyFast ? 1.4 : 1);
+  // Immediate steering and stopping, even while accelerating to a giant run.
+  const strength=freeExplore?THREE.MathUtils.smoothstep(big,6,112):0;
   const locked = harbor.liftTime > 0 || !!P.assembly;
+  const moving = !locked && len>.08;
+  giantRun=(!moving || !strength)?0:Math.min(1,giantRun+dt*1.8);
+  const strideSpeed=Math.min(295,62+.79*big);
+  const spd=THREE.MathUtils.lerp(baseSpeed,Math.max(baseSpeed,strideSpeed*(.6+.4*giantRun)),strength);
   P.vel.x = locked ? 0 : mx * spd;
   P.vel.z = locked ? 0 : mz * spd;
-  const moving = !locked && len > 0.08;
+
   if (moving) { P.yaw = lerpAngle(P.yaw, Math.atan2(mx, mz), Math.min(1, dt * 12)); }
   else if(sonic && racer.flash>0) P.yaw=lerpAngle(P.yaw,camYaw,1-Math.exp(-dt*9));
   // gentle auto-camera behind player while walking
-  if (moving && !sonic && time - lastCamInput > 1.5 && Math.abs(camInput) < 0.01) camYaw = lerpAngle(camYaw, P.yaw + PI, dt * 0.8 * len);
+  if (moving && !sonic && !blue && !inFort && big<30 && time - lastCamInput > 1.5 && Math.abs(camInput) < 0.01) camYaw = lerpAngle(camYaw, P.yaw + PI, dt * 0.8 * len);
   if (!locked && pressed('jump')) {
     if (P.onGround) {
       P.vel.y = (hulk ? 12.5 : c.jump) * Math.min(3.5, 1 + (big - 1) * 0.2);
@@ -5046,9 +5965,15 @@ function updatePlayer(dt) {
   P.vel.y -= 30 * dt;
   if (c.float && held.jump && P.vel.y < -2.5 && !P.onGround) P.vel.y = -2.5;
   if (webZip.target && !locked) propelWebZip(dt);
+  if(blue&&!locked){
+    const down=held.grow||flight.down;
+    const climb=held.jump || (held.act && P.pos.y<70);
+    P.vel.y=down?-38:climb?38:0;
+    P.flying=!P.onGround||(!down&&climb);
+  }
   const incomingY = P.vel.y;
   // Resolve short steps at Hyper speed so even thin walls still block movement.
-  const steps=sonic?Math.max(1,Math.ceil(Math.hypot(P.vel.x,P.vel.z)*dt/0.39)):1;
+  const steps=(sonic||blue)?Math.max(1,Math.ceil(Math.hypot(P.vel.x,P.vel.z,blue?P.vel.y:0)*dt/0.39)):1;
   for(let i=0;i<steps;i++){
     P.prevY=P.pos.y;
     P.pos.addScaledVector(P.vel,dt/steps);
@@ -5113,22 +6038,24 @@ function updatePlayer(dt) {
       Math.hypot(P.pos.x - STARK_TOWER.x, P.pos.z - STARK_TOWER.z) < 11)
     hint = 'היכנסו למגדל סטארק דרך הלובי.';
   if (!hint && c.resize && !P.growAnim && !touchMode)
-    hint = P.grow === growMax() ? '' : P.grow === growMax()-1 ? `⚡ לחצו ${growName()} כדי להפוך למגה ונום` :
+    hint = c.id==='godzilla' ? (P.grow===growMax()?'':growName()+' לגדול  •  ')+actName()+' להקטין' :
+      P.grow === growMax() ? '' : P.grow === growMax()-1 ? `⚡ לחצו ${growName()} כדי להפוך למגה ונום` :
       padOn ? 'B לגדול • X להקטין' : 'G לגדול • E להקטין';
   if (!hint && growCfg()?.titan && !P.growAnim && !touchMode && P.grow===growMax()-1)
     hint = `לחצו ${c.growX?actName():growName()} כדי להפוך ל${growNameAt(growMax())}`;
   if (!hint && growsWithG() && !P.growAnim && P.grow < growMax()) hint = `לחצו ${growName()} כדי לגדול ⬆️`;
   if (!hint && c.growX && !P.growAnim && !P.m.base) hint = P.grow >= growMax() ? `לחצו ${actName()} כדי לחזור לגודל רגיל` : `לחצו ${actName()} כדי לגדול ⬆️`;
   if(cosmic.ready) {
-    if(!touchMode && cosmic.time>=3.6)hint=`✨ ${actName()} לייזר לחלל`;
+    if(!touchMode && cosmic.time>=3.6)hint=(hulk && P.grow===5 ? growName()+' לגדול פי שניים  |  ' : '')+actName()+' לייזר לחלל';
     else hint='';
   } else if (!hint && (c.suit || c.shift)) hint = `לחצו ${actName()} כדי ${transformAction()}`;
-  if (!hint && c.heartPulse) hint = `לחצו ${actName()} לדופק לב משמח 💗`;
+  if (!hint && c.heartPulse) hint = `לחצו ${actName()} להפעלת פעימת אנרגיה`;
   if (!hint && c.web && !webZip.target) hint = `לחצו ${actName()} ליד בניין כדי להימשך לגג`;
   if(hulk && !touchMode && !chest.active && !P.growAnim && cosmic.time>=3.65){
     const aimHelp=padOn?'לייזר חזה • החזיקו RT וכוונו בסטיק הימני':'לייזר חזה • החזיקו R וכוונו בחיצים';
     hint=aimHelp+(hint?'  |  '+hint:'');
   }
+  if(blue&&!hint&&!touchMode)hint=padOn?'A לעלות • B לרדת • X טורבו':'רווח לעלות • G לרדת • E טורבו';
   setHint(chest.active ? "" : hint);
   // character switching
   if (c.resize && pressed('act')) growHulkbuster(-1);
@@ -5140,6 +6067,24 @@ function updatePlayer(dt) {
   updatePlaygrounds(dt);
   updateTowerView(dt);
   updateAssembly(dt);
+  if(freeExplore){
+    const landed=!startedGrounded && P.onGround && incomingY < -6;
+    plazaFort.update(dt,landed);
+    citadel.update(dt);
+    if(landed){
+      if(c.id==='godzilla'){
+        sfx(92,.32,'triangle',.095,-61);
+        if(big>=10)burstSparkle(P.pos.x,P.pos.y+.2,P.pos.z,14,['#a6f7ff','#5acbff','#ffe49e']);
+      }
+      impactLife=0.32;
+      impactGlow.position.copy(P.pos);
+      impactGlow.position.y+=0.24;
+      if(!hulk && c.id!=='greenHulk')showHulkPulse(P.pos.y,'#ffcf65');
+    }
+    impactLife=Math.max(0,impactLife-dt);
+    impactGlow.visible=impactLife>0;
+    if(impactGlow.visible)impactGlow.scale.set(impactLife*14,impactLife*6,1);
+  }
   if(P.m.base && P.c.id==='patrick' && !startedGrounded && P.onGround && incomingY < -5){
     sfx(135,0.36,'triangle',0.1,-95);
     burstSparkle(P.pos.x,2,P.pos.z,36,['#ff87be','#fff3ad','#c1ff61']);
@@ -5160,17 +6105,29 @@ function updatePlayer(dt) {
   if(!m.emitters?.length || P.growAnim)cosmic.pose=0;
   m.root.position.copy(P.pos);
   m.root.rotation.y = lerpAngle(P.yaw,camYaw+0.58,cosmic.pose);
+  if(P.c.id==='goku')flight.speed+=(Math.min(1,velocity/55)-flight.speed)*(1-Math.exp(-dt*10));
+  if(m.reveal){
+    if(P.c.heartPulse){
+      if(m.showYaw===undefined)m.showYaw=camYaw+.28;
+      if(velocity>.01 || P.flying || m.reveal<1)m.reveal=Math.max(0,m.reveal-dt*1.7);
+      m.root.rotation.y=lerpAngle(m.root.rotation.y,m.showYaw,THREE.MathUtils.smoothstep(m.reveal,0,1));
+    }else{
+      if(velocity>.01)m.reveal=Math.max(0,m.reveal-dt*3.4);
+      m.root.rotation.y+=m.reveal*2.18;
+    }
+  }
   P.celebrate = Math.max(0, P.celebrate - dt);
   animateCharacter(m, dt, {
-    speed: velocity / (1 + megaAmount()*11), ground: P.onGround, vy: P.vel.y, flight: P.flying && canFly(),
+    speed: strength>.1 ? Math.min(10,velocity/(1+big*.088)) : velocity / (1 + megaAmount()*11), ground: P.onGround, vy: P.vel.y, flight: P.flying && canFly(),
     pointing: !!webZip.target,
     float: P.c.float && held.jump && P.vel.y < 0,
     building: !!pile && pile.progress > 0, cheer: P.celebrate > 0 && P.onGround && velocity < 1,
   });
   racer.velocity+=((P.c.id==='sonic'?Math.min(95,velocity):0)-racer.velocity)*(1-Math.exp(-dt*7));
   speedRibbon.update(dt,velocity);
+  if(P.c.id==='goku')(flight.course ||= makeSkyCourse()).update(dt,velocity);
   updateWebLine();
-  $('fuelWrap').style.visibility = canFly() ? 'visible' : 'hidden'; $('fuel').style.width = P.fuel + '%';
+  $('fuelWrap').style.visibility = canFly() && P.c.id!=='goku' ? 'visible' : 'hidden'; $('fuel').style.width = P.fuel + '%';
 }
 
 function updateWorld(dt) {
@@ -5269,11 +6226,13 @@ function updateWorld(dt) {
     const f = fx[i]; f.life -= dt; f.vel.y -= 20 * dt; f.m.position.addScaledVector(f.vel, dt); f.m.rotation.x += f.spin * dt; f.m.rotation.y += f.spin * dt;
     if (f.life <= 0) { world.remove(f.m); fx.splice(i, 1); }
   }
+  const atDeck=freeExplore && P.pos.distanceToSquared(deckCenter)<64;
   for (const c of clouds) {
     c.position.x += dt * (c.userData.speed || 1.5);
     // Clouds step aside around a giant hero and the camera, so the view stays clear.
     const clearR = 14 + P.r * 3;
-    c.visible = !(growSize() >= 4 && (Math.hypot(c.position.x - P.pos.x, c.position.z - P.pos.z) < clearR ||
+    const inSightline=(P.c.id==='goku' && Math.hypot(c.position.x-P.pos.x,c.position.z-P.pos.z)<40) || atDeck && (skyIndex>=0 || (c.position.z<65 && Math.abs(c.position.x-74)<85));
+    c.visible = !inSightline && !(growSize() >= 4 && (Math.hypot(c.position.x - P.pos.x, c.position.z - P.pos.z) < clearR ||
       Math.hypot(c.position.x - camera.position.x, c.position.z - camera.position.z) < clearR));
     // Clouds wrap around the player so the sky is never empty, even far out in the city.
     if (c.position.x - P.pos.x > 220) c.position.x -= 440; else if (c.position.x - P.pos.x < -220) c.position.x += 440;
@@ -5382,31 +6341,120 @@ function updateCutawayWalls(room) {
 function megaAmount() {
   const cfg=growCfg();
   if (!cfg?.titan && !P.c.resize) return 0;
-  const last=cfg.sizes.length-1, start=cfg.sizes[last-1];
+  const last=cfg.titanLevel??(cfg.sizes.length-1), start=cfg.sizes[last-1];
   return clamp((growSize()-start)/(cfg.sizes[last]-start),0,1);
 }
 // A camera-centred dome keeps the sunrise at a fixed compass bearing.
-const dawnHaze = new THREE.Color('#ffdeb9');
+const dawnHaze = new THREE.Color(sunset?'#ffa177':'#ffdeb9');
+// Order from the Sun. Apparent sizes and angles are chosen for the game.
+const solar=[
+  ['כוכב חמה','Mercury',180,400,10,'#e4ded3','#98918b','#3e3a43'],
+  ['נוגה','Venus',390,416,15,'#fffbd0','#e9bb65','#8d512b'],
+  ['מאדים','Mars',1515,380,11,'#ffd0a5','#cf542b','#702621'],
+  ['צדק','Jupiter',1460,410,24,'#fff2cf','#e1ae88','#724737'],
+  ['שבתאי','Saturn',1573,417,17,'#fffad9','#edbb76','#79536a'],
+  ['אורנוס','Uranus',1060,396,19,'#edffff','#82d8db','#438995'],
+  ['נפטון','Neptune',1900,408,18,'#8bd9ff','#2866d6','#13246b']
+];
+let skyIndex=-1;
+const inObservatory=()=>freeExplore && P.pos.distanceToSquared(deckCenter)<64 && !giantWalk();
+function leavePlanet(){
+  skyIndex=-1;
+  $('planetTrip').textContent='סיור בין כוכבי הלכת · V / R3';
+}
+function nextPlanet(){
+  if(!inObservatory())return;
+  skyIndex=(skyIndex+1)%solar.length;
+  const [name,en,u,v]=solar[skyIndex];
+  camYaw=(u-1536)*2*PI/2048;
+  camPitch=.19-(512-v)*PI/1024;
+  lastCamInput=time;
+  $('planetTrip').textContent=(skyIndex+1)+' / '+solar.length+' · '+name+' · '+en+'  |  הבא';
+  sfx(360+skyIndex*52,.24,'sine',.05,140);
+}
+
 function makeMorningSky() {
   const texture=canvasTex(2048,1024,(g,w,h)=>{
     const gradient=g.createLinearGradient(0,230,0,513);
-    for(const [height,color] of [[0,'#4068b1'],[0.46,'#77b6e4'],[0.69,'#b5c6eb'],
-      [0.81,'#ffbcb6'],[0.93,'#ffcc9b'],[1,'#ffdeb9']]) gradient.addColorStop(height,color);
+    for(const [height,color] of sunset ? [
+      [0,'#22266e'],[0.44,'#694aca'],[0.68,'#d6599d'],[0.84,'#ff7663'],[1,'#ffa177']
+    ] : [[0,'#0c1645'],[.47,'#222c70'],[.68,'#505ba4'],
+      [.79,'#9786c7'],[.88,'#f6a1ae'],[.96,'#ffc38e'],[1,'#ffdeb9']]) gradient.addColorStop(height,color);
     g.fillStyle=gradient;g.fillRect(0,0,w,h);
-    const x=1463,y=462;
+    const x=1528,y=sunset?451:468;
     const halo=g.createRadialGradient(x,y,14,x,y,170);
     halo.addColorStop(0,'#fff9c3');halo.addColorStop(0.32,'#ffde99a8');halo.addColorStop(1,'#ffb69400');
     g.fillStyle=halo;g.fillRect(x-170,0,340,h);
     const mist=g.createLinearGradient(0,480,0,535);
-    mist.addColorStop(0,'#ffdeb900');mist.addColorStop(1,'#ffdeb9');
+    mist.addColorStop(0,'#ffdeb900');mist.addColorStop(1,sunset?'#ffa177':'#ffdeb9');
     g.fillStyle=mist;g.fillRect(0,480,w,h-480);
-    g.fillStyle='#fffef0';g.beginPath();g.arc(x,y,17,0,2*PI);g.fill();
+    g.fillStyle='#fffef0';g.beginPath();g.arc(x,y,sunset?27:17,0,2*PI);g.fill();
     const random=cityChunkRandom(12,8);
+    // Paint distant stars and shaded planets once, so their cost is independent
+    // of screen size and they never drift as the camera follows a giant.
+    const stars=cityChunkRandom(47,91);
+    for(let i=0;i<1850;i++){
+      const sx=stars()*w,sy=40+stars()*420;
+      if(Math.hypot(sx-x,sy-y)<58)continue;
+      const r=i%19===0?1.75:0.45+stars()*.76;
+      g.globalAlpha=(.54+stars()*.46)*clamp((470-sy)/42,0,1);
+      g.fillStyle=i%4?'#fffbea':'#aef5ff';
+      g.beginPath();g.arc(sx,sy,r,0,2*PI);g.fill();
+      if(r>1.5){
+        g.fillRect(sx-.42,sy-4,.84,8);g.fillRect(sx-4,sy-.42,8,.84);
+      }
+    }
+    g.globalAlpha=1;
+    function planet(px,py,r,light,mid,shade,id){
+      const rings=id==='Saturn';
+      g.save();g.translate(px,py);
+      g.scale(1/Math.cos((512-py)*PI/1024),1);
+      g.rotate(-.29);
+      const aura=g.createRadialGradient(0,0,r*.8,0,0,r*1.7);
+      aura.addColorStop(0,light+'72');aura.addColorStop(1,light+'00');
+      g.fillStyle=aura;g.fillRect(-2*r,-2*r,4*r,4*r);
+      function band(start){
+        for(const [size,width,color] of [[1.45,.22,'#ffcda4'],[1.68,.06,'#ffe9ba'],[1.85,.1,'#ffeddf']]){
+          g.beginPath();g.ellipse(0,0,r*size,r*size*.235,0,start,start+PI);
+          g.strokeStyle=color;g.lineWidth=r*width;g.stroke();
+        }
+      }
+      if(rings)band(PI);
+      g.save();g.beginPath();g.arc(0,0,r,0,2*PI);g.clip();
+      const body=g.createRadialGradient(-.48*r,-.55*r,0,-.3*r,-.4*r,r*1.42);
+      body.addColorStop(0,light);body.addColorStop(.55,mid);body.addColorStop(1,shade);
+      g.fillStyle=body;g.fillRect(-r,-r,2*r,2*r);
+      const oval=(x,y,w,h,c,angle=0)=>{
+        g.fillStyle=c;g.beginPath();g.ellipse(x*r,y*r,w*r,h*r,angle,0,2*PI);g.fill();
+      };
+      if(id==='Mercury'){
+        for(let i=0;i<32;i++){
+          const u=stars()*2-1,v=stars()*2-1,d=.04+stars()*.13;
+          oval(u,v,d,d,'#f5ebcf66');oval(u+.02,v-.03,d,d,'#27203066');
+        }
+      }else if(id==='Mars'){
+        oval(-.2,.14,.57,.17,'#832e247d',.27);oval(.52,-.15,.24,.15,'#82231b9a');
+        oval(0,-.94,.53,.12,'#ffe9dc');
+      }else{
+        for(let i=-5;i<=5;i++){
+          const bands=id==='Jupiter'?['#8e462cb0','#fff3cfad','#d7794a99']:id==='Venus'?['#fff6cb75','#c67e3b5e']:['#ffffff38','#4631511d'];
+          g.beginPath();g.ellipse(0,(i/5-.22)*r,1.38*r,.24*r,0,0,PI);
+          g.lineWidth=r*(.05+stars()*.12);g.strokeStyle=bands[(i+6)%bands.length];g.stroke();
+        }
+        if(id==='Jupiter'){oval(.31,.28,.29,.155,'#ffe0b7');oval(.31,.28,.23,.119,'#bb4729');}
+        if(id==='Neptune')oval(-.38,.18,.24,.096,'#153595');
+      }
+      g.restore();
+      if(rings)band(0);
+      g.restore();
+    }
+    solar.forEach(([name,en,x,y,r,light,mid,shade])=>planet(x,y,r,light,mid,shade,en));
     // Wind-stretched clouds with warm light underneath.
     for(let i=0;i<64;i++){
       const cx=60+random()*(w-120),cy=354+random()*137;
       const span=10+random()*44;
       if(Math.abs(cx-x)<span+18 && Math.abs(cy-y)<21)continue;
+      if(solar.some(([, ,u,v,r])=>Math.abs(cx-u)<span+2*r && Math.abs(cy-v)<r+10))continue;
       const tint=g.createLinearGradient(0,cy-6,0,cy+4);
       tint.addColorStop(0,'#fff9eb38');tint.addColorStop(0.63,'#fff3de86');tint.addColorStop(1,'#ffb89b55');
       g.fillStyle=tint;g.beginPath();
@@ -5423,6 +6471,208 @@ function makeMorningSky() {
   dome.renderOrder=-10;
   scene.add(dome);
   return dome;
+}
+
+// The dome is already camera-centered. Intersect the rays with a stylized
+// planet behind the flat, playable city without loading extra physics blocks.
+function makeHorizon(dome){
+  const daylight=dome.material;
+  const rng=cityChunkRandom(91,47);
+  const data=new Uint8Array(256*256*4);
+  for(let i=0;i<data.length;i+=4){
+    data[i]=data[i+1]=data[i+2]=Math.floor(rng()*256);data[i+3]=255;
+  }
+  const noise=new THREE.DataTexture(data,256,256,THREE.RGBAFormat);
+  noise.wrapS=noise.wrapT=THREE.RepeatWrapping;
+  noise.magFilter=THREE.LinearFilter;noise.minFilter=THREE.LinearMipMapLinearFilter;
+  noise.generateMipmaps=true;noise.needsUpdate=true;
+  const uniforms={
+    dawn:{value:daylight.map},terrain:{value:noise},eye:{value:new THREE.Vector3()},
+    ground:{value:new THREE.Vector2()},reach:{value:800},blend:{value:0},drift:{value:0}
+  };
+  const earth=new THREE.ShaderMaterial({
+    uniforms, side:THREE.BackSide,depthWrite:false,
+    vertexShader:`
+      varying vec2 skyUV;
+      varying vec3 sight;
+      void main(){
+        skyUV=uv;
+        sight=position;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`uniform sampler2D dawn;
+uniform sampler2D terrain;
+uniform vec3 eye;
+uniform vec2 ground;
+uniform float reach;
+uniform float blend;
+uniform float drift;
+varying vec2 skyUV;
+varying vec3 sight;
+
+float n(vec2 p){return texture2D(terrain,p/256.).r;}
+float field(vec2 p){
+  return .53*n(p)+.25*n(2.13*p+31.)+.13*n(4.36*p)+.065*n(9.2*p)+.025*n(21.*p);
+}
+void main(){
+  vec3 ray=normalize(sight);
+  // Keep the rising sun and star field above the limb as the camera climbs.
+  vec2 sky=skyUV;
+  sky.y=clamp(sky.y+blend*.095,0.,1.);
+  vec3 air=texture2D(dawn,sky).rgb;
+  air*=mix(vec3(1.),vec3(.45,.59,.83),blend*smoothstep(-.23,.18,ray.y));
+  vec3 sun=normalize(vec3(.075,-.12,-1.));
+  float facing=max(dot(ray,sun),0.);
+  vec3 gleam=mix(vec3(.23,.66,1.),vec3(1.,.61,.31),pow(facing,7.));
+  // Sightline tangent to a sphere centered directly below the playable area.
+  const float R=17500.;
+  vec3 origin=eye+vec3(0.,R+3.,0.);
+  float b=dot(origin,ray);
+  float tangent=sqrt(max(0.,dot(origin,origin)-R*R));
+  float edge=(-b-tangent)/R;
+  vec3 color=air;
+  if(edge<0.){
+    color+=gleam*(.48*exp(edge*38.)+.14*exp(edge*9.));
+  }else{
+    float t=-b-sqrt(max(0.,b*b-tangent*tangent));
+    vec3 hit=eye+ray*t;
+    vec2 coord=ground+hit.xz;
+    float dist=length(hit.xz);
+    vec2 p=coord/1520.+vec2(37.6,21.1);
+    float h=field(p);
+    float micro=n(p*79.);
+    float coast=smoothstep(.45,.465,h);
+    float shelf=smoothstep(.31,.45,h);
+    vec3 water=mix(vec3(.025,.135,.32),vec3(.04,.55,.68),shelf*shelf);
+    water+=vec3(.97,.66,.31)*pow(facing,42.)*(.35+.52*micro);
+    vec3 land=mix(vec3(.34,.62,.45),vec3(.085,.32,.31),smoothstep(.46,.64,h));
+    float ridge=smoothstep(.56,.75,h)*(.18+.82*micro);
+    land=mix(land,vec3(.48,.46,.53),ridge);
+    land+=vec3(.54,.50,.45)*smoothstep(.74,.82,h+micro*.045);
+    float slope=h-field(p+vec2(.012,.024));
+    land*=clamp(1.+slope*6.5,.65,1.34);
+    land+=.065*(micro-.5);
+    land+=vec3(.38,.28,.13)*(1.-smoothstep(.46,.49,h));
+    color=mix(water,land,coast);
+    // Sparse, illuminated coastal settlements, with fixed world coordinates.
+    float town=(1.-smoothstep(.015,.095,abs(h-.515)))*smoothstep(.42,.7,n(p*8.));
+    vec2 cell=abs(fract(coord/93.)-.5);
+    float road=smoothstep(.454,.49,max(cell.x,cell.y));
+    color+=town*vec3(1.,.65,.26)*(.1+road*.28+smoothstep(.76,.9,micro));
+    // Soft cloud streaks, advected separately from the land.
+    vec2 wind=coord/vec2(1550.,660.)+vec2(-drift,93.);
+    float vapor=field(wind+.35*n(p*3.));
+    float cloud=smoothstep(.56,.75,vapor)*smoothstep(790.,2300.,dist);
+    color=mix(color,mix(vec3(.68,.77,.94),vec3(1.,.94,.84),micro),cloud*.87);
+    color=mix(color,vec3(.32,.48,.55)+(.6*road+.35*micro-.2)*.1,1.-smoothstep(reach*.72,reach*1.62,dist));
+    color=mix(color,vec3(.21,.45,.73),.46*smoothstep(1300.,8200.,dist));
+    color=mix(color,gleam,.76*exp(-edge*17.));
+  }
+  color+=vec3(.68,.91,1.)*(.5*exp(-abs(edge)*255.));
+  gl_FragColor=vec4(mix(texture2D(dawn,skyUV).rgb,color,blend),1.);
+}
+`
+  });
+  return (amount,reach)=>{
+    dome.material=amount>0?earth:daylight;
+    dome.renderOrder=amount>0?90:-10;
+    uniforms.blend.value=amount;
+    uniforms.eye.value.set(camera.position.x-P.pos.x,camera.position.y,camera.position.z-P.pos.z);
+    uniforms.ground.value.set(P.pos.x,P.pos.z);
+    uniforms.reach.value=reach;
+    uniforms.drift.value=time*.012;
+  };
+}
+
+// One batch of low cloud banks for parallax. They stay at a fixed altitude,
+// wrap behind the player and thin out between the hero and the camera.
+function makeCloudLayer(){
+  const random=cityChunkRandom(2,36);
+  const banks=Array.from({length:compactDisplay?26:44},()=>({
+    x:random()*3600,z:random()*3600,y:115+random()*155,size:60+random()*105
+  }));
+  const material=new THREE.MeshLambertMaterial({fog:false,color:0xfff6eb,emissive:0x3a3850});
+  const batch=new THREE.InstancedMesh(new THREE.SphereGeometry(.5,10,7),material,banks.length*5);
+  batch.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  batch.frustumCulled=false;batch.visible=false;scene.add(batch);
+  const m=new THREE.Matrix4(),wrap=x=>x-3600*Math.round(x/3600);
+  return amount=>{
+    batch.visible=amount>0;
+    if(!batch.visible)return;
+    let index=0;
+    for(const b of banks){
+      const x=wrap(b.x+time*13-P.pos.x),z=wrap(b.z-P.pos.z);
+      const along=x*Math.sin(camYaw)+z*Math.cos(camYaw);
+      const side=Math.abs(x*Math.cos(camYaw)-z*Math.sin(camYaw));
+      const fade=1-THREE.MathUtils.smoothstep(Math.hypot(x,z),1250,1780);
+      const clear=THREE.MathUtils.smoothstep(side,140+P.r,380+P.r);
+      const size=b.size*amount*fade*(along>-180?clear:1);
+      if(size<1)continue;
+      for(let j=-2;j<=2;j++){
+        const width=(1-.19*Math.abs(j))*size;
+        m.makeScale(width*1.55,width*(j?.38:.54),width*.88);
+        m.setPosition(P.pos.x+x+j*size*.5,b.y+(j===0?.11:0)*size,P.pos.z+z+size*.19*Math.sin(j*4));
+        batch.setMatrixAt(index++,m);
+      }
+    }
+    batch.count=index;batch.instanceMatrix.needsUpdate=true;
+  };
+}
+
+// Overlapping footfalls: a pressure wave, a dust crown and a short low thump.
+// Trigger from the actual walk phase, never from a repeating timer.
+function makeFootfalls(group){
+  const circle=new THREE.RingGeometry(.93,1,64);
+  const waves=Array.from({length:4},()=>{
+    const ring=new THREE.Mesh(circle,new THREE.MeshBasicMaterial({transparent:true,
+      side:THREE.DoubleSide,depthWrite:false,fog:false}));
+    ring.rotation.x=-PI/2;ring.visible=false;group.add(ring);
+    return {ring,age:1};
+  });
+  const grit=new THREE.InstancedMesh(GEO.box,new THREE.MeshLambertMaterial({color:0xe1bb84}),64);
+  grit.frustumCulled=false;grit.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  group.add(grit);
+  const pose=new THREE.Object3D();
+  let last=-1,index=0,owner;
+  return (dt,weight)=>{
+    const gait=P.m.pose;
+    const step=Math.floor(((gait?.phase||0)+PI/2)/PI)%2;
+    if(owner!==P.m || weight<.01){
+      owner=P.m;last=-1;
+      for(const w of waves){w.age=1;w.ring.visible=false;}
+      grit.visible=false;
+      if(weight<.01)return;
+    }
+    if(!P.onGround)last=-1;
+    else if(last!==step && (last<0 || gait.gait>.25)){
+      const landing=last<0;
+      last=step;
+      const w=waves[index++%waves.length];
+      const side=landing?0:(step?1:-1)*P.r*.67;
+      w.ring.position.set(P.pos.x+side*Math.cos(P.yaw),Math.max(1.1,P.h*.003)+P.pos.y,P.pos.z-side*Math.sin(P.yaw));
+      w.age=0;w.span=P.r*(landing?3.8:2.45);
+      w.ring.material.color.set(growCfg()?.aura||'#9ffaff');
+      if(!P.growAnim && (gait.gait>.25 || gait.impact>.1))sfx(83,.25,'sine',.085*weight,-49);
+    }
+    let count=0;
+    for(const w of waves){
+      if(w.age>=1)continue;
+      const t=w.age=Math.min(1,w.age+dt*1.48);
+      w.ring.visible=t<1;w.ring.scale.setScalar(w.span*(.18+.82*(2*t-t*t)));
+      w.ring.material.opacity=weight*(1-t)*.84;
+      if(reducedMotion.matches || t>=.78)continue;
+      for(let i=0;i<16;i++){
+        const angle=i*2.4,range=w.span*(.12+t*(.5+.16*Math.sin(i)));
+        pose.position.copy(w.ring.position);
+        pose.position.x+=Math.cos(angle)*range;pose.position.z+=Math.sin(angle)*range;
+        pose.position.y+=w.span*t*(.78-t)*(.28+.32*(i%4));
+        pose.scale.setScalar(w.span*.028*(1-t/.78)*weight);
+        pose.rotation.set(i+t*6,i*3,t*4);pose.updateMatrix();
+        grit.setMatrixAt(count++,pose.matrix);
+      }
+    }
+    grit.count=count;grit.visible=count>0;grit.instanceMatrix.needsUpdate=true;
+  };
 }
 
 // At giant scale the camera can be a kilometre behind the hero. Fade the
@@ -5485,7 +6735,7 @@ function makePanorama() {
     for(let dx=-radius;dx<=radius;dx++)for(let dz=-radius;dz<=radius;dz++){
       if(dx*dx+dz*dz>(radius+1)**2)continue;
       const ix=cityChunkX+dx,iz=cityChunkZ+dz,key=ix+','+iz;
-      if(isIslandChunk(ix,iz)||(!aerialView && cityChunks.has(key)))continue;
+      if(isIslandChunk(ix,iz)||reservedBlock(ix,iz)||(!aerialView && cityChunks.has(key)))continue;
       keep.add(key);
       if(!cache.has(key)) cache.set(key,buildCityChunk(ix,iz,true));
       const plan=cache.get(key),x=ix*CITY_CHUNK,z=iz*CITY_CHUNK;
@@ -5498,80 +6748,123 @@ function makePanorama() {
     for(const key of cache.keys())if(!keep.has(key))cache.delete(key);
     for(const b of [streets,towers,wedges,props])b.flush();
   }
-  const ripple = new THREE.Mesh(new THREE.RingGeometry(0.97,1,80),
-    new THREE.MeshBasicMaterial({color:0x9ffaff,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
-  ripple.rotation.x=-PI/2;group.add(ripple);
-  let lastX,lastZ,lastRadius,lastAerial,step=-1,age=1,slam=false;
+  const footfalls=makeFootfalls(group);
+  let lastX,lastZ,lastRadius,lastAerial;
   return {group,update(amount,dt,radius){
     group.visible=radius>0;
-    if(!group.visible){step=-1;age=1;return;}
-    if(lastX!==cityChunkX || lastZ!==cityChunkZ || radius!==lastRadius || lastAerial!==aerialView){
+    if(!group.visible){footfalls(dt,0);return;}
+    // Aerial scenery has no holes for playable chunks. Keep spare rows
+    // past the fog and reuse them while crossing neighboring block boundaries.
+    const margin=aerialView?2:0;
+    const moved=lastX===undefined || Math.abs(lastX-cityChunkX)>margin || Math.abs(lastZ-cityChunkZ)>margin;
+    if(moved || radius!==lastRadius || lastAerial!==aerialView){
       lastAerial=aerialView;
-      rebuild(radius); lastX=cityChunkX;lastZ=cityChunkZ;lastRadius=radius;
+      rebuild(radius+Math.ceil(margin*Math.SQRT2)); lastX=cityChunkX;lastZ=cityChunkZ;lastRadius=radius;
     }
-    ripple.visible=amount>0;
-    if(!ripple.visible){step=-1;age=1;return;}
-    const beat=Math.floor(((P.m.pose?.phase || 0)+PI/2)/PI)%2;
-    if(amount>0.94 && P.onGround && (step<0 || (P.m.pose?.gait>0.3 && beat!==step))){
-      slam=P.c.id==='patrick' && step<0;
-      ripple.material.color.set(P.c.id==='patrick'?'#ff87be':'#9ffaff');
-      step=beat;age=0;ripple.position.set(P.pos.x,1.5,P.pos.z);
-    }
-    if(!P.onGround) step=-1;
-    age=Math.min(1,age+dt*1.5);
-    ripple.scale.setScalar(P.r*(1+age*(slam?6:3.6)));
-    ripple.material.opacity=amount*(1-age)*0.94;
+    footfalls(dt,Math.max(amount,THREE.MathUtils.smoothstep(P.h,45,210)));
   }};
 }
 
 
+const deckCenter=new THREE.Vector3(CITY.deck.x,CITY.deck.y,CITY.deck.z);
+let speedView=0;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function updateCamera(dt) {
   const mega=megaAmount();
+  const altitude=freeExplore ? THREE.MathUtils.smoothstep(P.h,105,510) : 0;
+  const runTarget=reducedMotion.matches?0:altitude*giantRun*clamp(Math.hypot(P.vel.x,P.vel.z)/100,0,1);
+  runLens+=(runTarget-runLens)*(1-Math.exp(-dt*5));
   if(!freeExplore) {
     scene.background.copy(islandSky).lerp(shoreColor,clamp((-P.pos.x-23)/37,0,1));
     scene.fog.color.copy(scene.background);
   }
+  if(skyIndex>=0 && (!inObservatory() || Math.abs(camInput)>.01 || Math.abs(camPitchInput)>.01)){
+    leavePlanet();
+  }
   if (Math.abs(camInput) > 0.01) { camYaw += camInput * dt * 2.2; lastCamInput = time; }
-  if (Math.abs(camPitchInput) > 0.01) { camPitch = clamp(camPitch + camPitchInput * dt * 1.4, 0.08, 1.15); lastCamInput = time; }
+  if (Math.abs(camPitchInput) > 0.01) { camPitch = clamp(camPitch + camPitchInput * dt * 1.4, freeExplore?-.54:.08, 1.15); lastCamInput = time; }
   const room = giantWalk() ? null : TOWER.room || STARK_TOWER.room || indoorRooms.find(room => room.inside) || null;
   indoorView += ((room ? 1 : 0) - indoorView) * (1 - Math.exp(-dt * 7));
   const portrait = camera.aspect < 0.92;
   indoorTarget.set(P.pos.x, P.pos.y + P.h * (0.75-0.16*mega), P.pos.z);
+  // Frame the skyline above the party, fading back to the ordinary follow
+  // position as the player walks away. No extra mode or input required.
+  if(freeExplore && !room && !giantWalk() && !chest.active && !cosmic.pose){
+    const deckDistance=P.pos.distanceToSquared(deckCenter);
+    const deckWeight=1-THREE.MathUtils.smoothstep(deckDistance,4,64);
+    const plazaWeight=(1-THREE.MathUtils.smoothstep(Math.abs(P.pos.x-74),3,9)) *
+      (1-THREE.MathUtils.smoothstep(Math.abs(P.pos.z-4),4,13)) *
+      (1-THREE.MathUtils.smoothstep(P.pos.y,0,7));
+    indoorTarget.y+=camDist*(deckWeight*.29+plazaWeight*.16);
+  }
   if (room) {
     const blend = 0.49 * indoorView;
     indoorTarget.x = THREE.MathUtils.lerp(indoorTarget.x, room.x, blend);
     indoorTarget.y = THREE.MathUtils.lerp(indoorTarget.y, room.y + 1.15, blend);
     indoorTarget.z = THREE.MathUtils.lerp(indoorTarget.z, room.z, blend);
   }
-  const dash=racer.velocity/95;
+  if(freeExplore && !giantWalk() && Math.abs(P.pos.x-CITY.reef.x)<65 && Math.abs(P.pos.z)<75){
+    const weight=1-THREE.MathUtils.smoothstep(Math.abs(P.pos.z-29),4,25);
+    indoorTarget.y+=weight*camDist*.23;
+  }
+  const blue=P.c.id==='goku';
+  const dash=blue?flight.speed*(reducedMotion.matches?.28:.53+.47*flight.boost):racer.velocity/95;
   if(P.c.id==='sonic' && !room){
     indoorTarget.x+=P.vel.x*0.034;
     indoorTarget.z+=P.vel.z*0.034;
   }
-  camTarget.lerp(indoorTarget, 1-Math.exp(-dt*(10+dash*34)));
-  const pitch = THREE.MathUtils.lerp(THREE.MathUtils.lerp(camPitch,0.045,cosmic.pose), clamp(camPitch + 0.53, 0.78, 1.10), indoorView);
+  // Ease into a wider lens and lead the player slightly during outdoor runs.
+  const follow=freeExplore && !room && !reducedMotion.matches && !chest.active &&
+    !cosmic.pose && !mega && !blue && P.c.id!=='sonic';
+  const speed=Math.hypot(P.vel.x,P.vel.z);
+  speedView+=((follow?THREE.MathUtils.smoothstep(speed,3,15):0)-speedView)*(1-Math.exp(-dt*5));
+  if(follow){
+    const lead=speedView*Math.min(0.09,1.4/Math.max(1,speed));
+    indoorTarget.x+=P.vel.x*lead;
+    indoorTarget.z+=P.vel.z*lead;
+  }
+  const showcase=P.c.heartPulse && freeExplore && !room ? THREE.MathUtils.smoothstep(P.m?.reveal||0,0,1) : 0;
+  if(showcase)indoorTarget.y=THREE.MathUtils.lerp(indoorTarget.y,P.pos.y+1.69,showcase);
+  camTarget.lerp(indoorTarget, blue?1:1-Math.exp(-dt*(10+dash*34)));
+  // Tilt the high camera toward the ground but preserve the full orbit controls.
+  const raised=camPitch+altitude*.31*(1-clamp((camPitch-.04)/.51,0,1));
+  const pitch = THREE.MathUtils.lerp(THREE.MathUtils.lerp(raised,0.045,cosmic.pose), clamp(camPitch + 0.53, 0.78, 1.10), indoorView);
   const roomSpan = room ? Math.max(room.halfX, room.halfZ) : 6.45;
   const wideDistance = (6 + roomSpan * 1.27) * (portrait ? 1.11 : 1) * clamp(camZoom, 0.87, 1.2);
   const framing = clamp((0.74+(growCfg()?.titan?0.09*mega:0))/camera.aspect,1,2.8);
   const fit = (P.c.resize || growCfg()?.titan) ? clamp((growSize()-2)/14,0,1) : 0;
   const zoom = THREE.MathUtils.lerp(camZoom,framing*clamp(camZoom,0.95,1.25),fit);
-  const d = THREE.MathUtils.lerp(camDist*zoom*(1+dash*0.45+cosmic.pose*(portrait?0.25:0.22)), wideDistance, indoorView);
-  let radius=0;
+  const reefView=freeExplore && !giantWalk() ? 1-THREE.MathUtils.smoothstep(
+    Math.hypot(P.pos.x-CITY.reef.x,P.pos.z-CITY.reef.z),2,21) : 0;
+  const extra=reefView*Math.max(0,Math.min(100,39/camera.aspect)-camDist*zoom);
+  const tailSpace=P.c.id==='godzilla'?1.12:1;
+  const d = THREE.MathUtils.lerp((THREE.MathUtils.lerp(camDist*zoom*tailSpace+extra,(portrait?5.45:4.45)*camZoom,showcase))*(1+dash*0.45+cosmic.pose*(portrait?0.25:0.22)), wideDistance, indoorView);
+  let radius=0,terrainRange=0;
   if(freeExplore){
     aerialView = d > (aerialView ? 112 : 135);
-    const reach=Math.max(compactDisplay?8:11,Math.min(19,camDist*zoom/70));
-    const high=THREE.MathUtils.smoothstep(d,23,195);
+    const reach=Math.max(compactDisplay?8:11,Math.min(compactDisplay?10:14,camDist*zoom/70));
+    const cruise=blue?THREE.MathUtils.smoothstep(P.pos.y,30,70):0;
+    const high=Math.max(cruise*.34,THREE.MathUtils.smoothstep(d,23,195));
     const range=THREE.MathUtils.lerp(compactDisplay?112:165,(reach-0.6)*CITY_CHUNK,high);
+    terrainRange=range;
+    scene.fog.color.copy(dawnHaze).lerp(distanceTint,altitude);
     scene.fog.near=THREE.MathUtils.lerp(48,d+range*0.28,high);
     scene.fog.far=d+range;
-    cityFocus.set(P.pos.x,P.pos.z,d,THREE.MathUtils.smoothstep(d,14,60));
+    cityFocus.set(P.pos.x,P.pos.z,d,Math.max(cruise,THREE.MathUtils.smoothstep(d,14,60)));
     radius=Math.ceil(range/CITY_CHUNK)+1;
-    if(d<16)radius=0;
+    if(d<16 && !cruise)radius=0;
     if(radius && !panorama)panorama=makePanorama();
-    const far=cosmic.pose>0?Math.max(2500,d*5):Math.max(500,Math.ceil((d+range+170)/250)*250);
-    if(camera.far!==far){camera.far=far;camera.updateProjectionMatrix();}
+    const depth=P.c.id==='godzilla'?Math.max(range,1.6*P.h):range;
+    const far=cosmic.pose>0?Math.max(2500,d*5):Math.max(500,Math.ceil((d+depth+170)/250)*250);
+    // At 120x, the 0.018 gap between street and grass is smaller than
+    // one depth-buffer step with a 0.1 near plane. Scale precision with distance.
+    const near=0.1+Math.max(0,d-35)*0.055;
+    if(camera.far!==far || camera.near!==near){
+      camera.near=near; camera.far=far;
+      camera.updateProjectionMatrix();
+    }
   }
-  const fov = THREE.MathUtils.lerp((portrait ? 64 : 58)+dash*13, portrait ? 72 : 64, indoorView);
+  const fov = skyIndex>=0 ? 39 : THREE.MathUtils.lerp((portrait ? 64 : 58)+dash*13+speedView*4+runLens*7, portrait ? 72 : 64, indoorView);
   if (Math.abs(camera.fov - fov) > 0.025) { camera.fov = fov; camera.updateProjectionMatrix(); }
   camera.position.set(camTarget.x + Math.sin(camYaw) * Math.cos(pitch) * d, camTarget.y + Math.sin(pitch) * d, camTarget.z + Math.cos(camYaw) * Math.cos(pitch) * d);
   if (camera.position.y < 0.6) camera.position.y = 0.6;
@@ -5591,15 +6884,22 @@ function updateCamera(dt) {
     chest.effect.update(d);
   }
   panorama?.update(mega,dt,radius);
+  if(freeExplore){
+    citadel.sightline(); updateReef();
+    paintHorizon(altitude,terrainRange);
+    paintClouds(altitude);
+    $('planetTrip').classList.toggle('hidden',!inObservatory());
+  }
   camera.updateMatrixWorld();
   roomFill.intensity = indoorView * 0.26;
   updateCutawayWalls(room);
-  sun.position.set(P.pos.x + 30, P.pos.y + 60, P.pos.z + 25); sun.target.position.copy(P.pos);
+  sun.position.set(P.pos.x + 30, P.pos.y + (sunset?31:60), P.pos.z + 25); sun.target.position.copy(P.pos);
 }
 
 // ---------------------------------------------------------------- minimap
 const mini = $('mini');
 const explorePlaces = [
+  CITY.fort, CITY.reef, CITY.castle, CITY.deck,
   { name: 'פארק הענקים', x: 0, z: 30, yaw: 0, color: '#ffd163' },
   { name: 'המזללה של קראב', x: -58, z: 36, yaw: PI, color: '#ff8e82' },
   { name: 'אחו המדוזות', x: -87, z: 28, yaw: PI, color: '#c69cff' },
@@ -5620,6 +6920,15 @@ function drawPlayerMapArrow(ctx, x, z) {
   ctx.restore();
 }
 function drawOuterMini(ctx) {
+  if(Math.abs(P.pos.x-CITY.fort.x)<690 && Math.abs(P.pos.z)<900){
+    ctx.fillStyle='#29574a';ctx.fillRect(0,0,150,150);
+    ctx.strokeStyle='#ffd86b';ctx.lineWidth=5;
+    citadel.sides.forEach((s,i)=>{
+      ctx.save();ctx.translate(75,75);ctx.rotate(-i*PI/2);
+      ctx.globalAlpha=s.age<0?1:.2;ctx.fillStyle='#ffd86b';ctx.fillRect(-29,26,58,5);ctx.restore();
+    });
+    drawPlayerMapArrow(ctx,75+(P.pos.x-CITY.fort.x)*.078,75+P.pos.z*.078);return;
+  }
   const scale = 150 / 108;
   const x = value => 75 + (value - P.pos.x) * scale;
   const z = value => 75 + (value - P.pos.z) * scale;
@@ -5759,14 +7068,44 @@ function openExploreMap() {
   show('mapMenu');
   drawMini($('exploreMap'));
 }
-function travelToPlace({ x, z, yaw }) {
+function travelToPlace(place) {
+  clearFlight();
+  const {x,y=0,z,yaw,pitch}=place;
+  leavePlanet();
+  if(place===CITY.fort){
+    if(P.c.id==='godzilla'){
+      P.growAnim=null;
+      P.grow=Math.max(4,P.grow);
+      applyGrowScale(growCfg().sizes[P.grow]);
+      refreshPlayerArmor();
+    }else{
+      const prior=P.c.id==='hulk' && P.grow===6 ? 6 : 5;
+      if(P.c.id!=='hulk' || !P.m.base || P.growAnim || P.grow!==prior){
+        pickSel=CHARS.findIndex(c=>c.id==='hulk');
+        setCharacter(pickSel,true);
+        swapHulkbusterModel(true);toggleTitan(true);P.m.assemble(1);
+        P.grow=prior;applyGrowScale(GROW_SETS.hulk.sizes[prior]);refreshPlayerArmor();
+      }
+    }
+    citadel.restore();camPitch=pitch;camZoom=1;
+    toastT=0;
+  }
+  if(place===CITY.castle || place===CITY.deck || place===CITY.reef){
+    // A giant cannot stand on a roof, and would instantly flatten the castle.
+    if(P.grow || P.growAnim){
+      resetGrow();applyBaseGrow();updateCamDist();refreshPlayerArmor();
+    }
+    if(place===CITY.castle)plazaFort.restore();
+    speedView=0;
+    camPitch=pitch;camZoom=place===CITY.deck && camera.aspect<.8 ? 1.24 : place===CITY.reef?1.35:1;
+  }
   clearAssembly();
   clearWebZip();
   racer.charge=racer.velocity=0;
-  P.pos.set(x, 0, z); P.vel.set(0, 0, 0); P.prevY = 0;
+  P.pos.set(x, y, z); P.vel.set(0, 0, 0); P.prevY = y;
   P.onGround = P.wasGround = true; P.flying = false; P.jumps = 1;
   camYaw = yaw; P.yaw = yaw + PI;
-  camTarget.set(x, P.h * 0.75, z);
+  camTarget.set(x, y + P.h * 0.75, z);
   indoorView = 0;
   harbor.liftTime = 0;
   nearbyObject = null; nearbyTime = 0; nearbyActivated = false;
@@ -5777,13 +7116,41 @@ function travelToPlace({ x, z, yaw }) {
   $('toast').classList.remove('show');
   setHint('');
   streamOuterCity(x, z);
-  if (P.c.suit || P.c.shift) refreshPlayerArmor();
+  if (P.c.suit || P.c.shift || P.c.id==='goku') refreshPlayerArmor();
+  if(place===CITY.fort)toast('רוצו ישר דרך החומות!',3);
+  if(place===CITY.deck || place===CITY.castle) {
+    buddySay(place===CITY.deck?'חפשו את כוכב הלכת עם הטבעות!':'רוצו ישר לתוך הטירה!',3);
+  }
   show('play');
 }
 function configureFreeExplore() {
+  $('flightTrip').classList.add('focusable');
+  $('flightTrip').onclick=()=>{
+    initAudio();
+    pickSel=CHARS.findIndex(c=>c.id==='goku');
+    const resume=started;
+    startPlay();
+    if(resume){travelToPlace(skyStart);camPitch=.18;}
+  };
   document.body.classList.add('free-explore');
   document.title = $('menuTitle').textContent = 'טיול חופשי בעיר';
   $('exploreIntro').classList.remove('hidden');
+  $('monsterTrip').classList.add('focusable');
+  $('monsterTrip').onclick=()=>{
+    initAudio();
+    pickSel=CHARS.findIndex(c=>c.id==='godzilla');
+    startPlay(CITY.castle);
+  };
+  $('planetTrip').onclick=nextPlanet;
+  $('dawnTrips').classList.remove('hidden');
+  for(const [id,place] of [['giantTrip',CITY.fort],['reefTrip',CITY.reef],['castleTrip',CITY.castle],['skyTrip',CITY.deck]]){
+    $(id).classList.add('focusable');
+    $(id).onclick=()=>{
+      initAudio();
+      if(place===CITY.fort)pickSel=CHARS.findIndex(c=>c.id==='hulk');
+      startPlay(place);
+    };
+  }
   $('bMap').classList.remove('hidden');
   $('bReset').classList.add('hidden');
   $('bReset').classList.remove('focusable');
@@ -5802,25 +7169,29 @@ function configureFreeExplore() {
     list.append(button);
   }
 }
-function startPlay() {
+const skyStart={x:74,y:72,z:26,yaw:0};
+function startPlay(destination) {
+  const trip=[CITY.deck,CITY.castle,CITY.reef,CITY.fort].includes(destination)?destination:null;
   if (!started || pickSel !== P.ci || !P.m) setCharacter(pickSel, started);
   if (!started) {
     started = true;
     if (freeExplore) {
-      travelToPlace(P.c.id==='sonic'?{x:90,z:-150,yaw:0}:CITY.plaza);
+      travelToPlace(trip || (P.c.id==='goku'?skyStart:P.c.id==='sonic'?{x:90,z:-150,yaw:0}:CITY.plaza));
       if(P.c.id==='sonic')P.yaw=camYaw;
-      camPitch = 0.15;
+      if(!trip)camPitch = P.c.id==='goku'?.18:.085;
     }
     if (BUD.guide) setBuddyTarget(findBuddyTarget());
-    if (BUD.step) {
+    if (!freeExplore && BUD.step) {
       camYaw = Math.atan2(P.pos.x - BUD.step.x, P.pos.z - BUD.step.z);
       P.yaw = camYaw + PI;
     }
-    buddySay(freeExplore ? 'שלום! אני מטייל איתכם. לאן שבא לכם ללכת!'
+    buddySay(P.c.heartPulse?'לחצו על '+actName()+' לאיסוף אוצרות!':P.c.id==='goku'?'טוסו דרך שבע טבעות לטורבו זהב!':P.c.id==='godzilla' && trip===CITY.castle?'גדלו עד פי 300 או רוצו אל הטירה!':
+      trip===CITY.fort?'רוצו דרך הטירה!':trip===CITY.reef?'ברוכים הבאים לרחוב האננס!':trip===CITY.deck?'הביטו מעל המגדלים וחפשו כוכב לכת עם טבעות!':
+      freeExplore ? (!trip && P.c.id==='sonic'?'בכיכר טיימס מחכה לכם טירת קוביות!':'רוצו ישר לתוך טירת הקוביות ותראו איך היא נבנית מחדש!')
       : BUD.target ? BUDDY_INVITATION
         : BUD.guide ? 'איזה צוות! אספנו את כל האוצרות! 🎉' : 'אפשר להפעיל את ההדרכה בכל רגע.', 4.5);
   }
-  show('play'); saveSoon();
+  show('play'); refreshPlayerArmor(); saveSoon();
 }
 function showWin() { $('winStats').textContent = `אספת ${S.studs.toLocaleString('he-IL')} מטבעות לגו ועזרת לשני הענקים!`; show('win'); fanfare(); }
 function onKey(code) {
@@ -5831,6 +7202,7 @@ function onKey(code) {
       if (!freeExplore) $('pauseStats').innerHTML = `⭐ לבני זהב: ${S.gold.size}/13<br>🔴 ${S.setCount.coin}/20 • 🎈 ${S.setCount.balloon}/15 • 🐚 ${S.setCount.shell}/12<br>🫧 פניני הרובע: ${pearlTotal()}/3 • 💎 זכוכית ים: ${$('glassN').textContent}/18<br>🎟️ גלויות מהאי: ${countPostcards()} מתוך ${postcardIds.length}<br>מטבעות: ${S.studs.toLocaleString('he-IL')}<br>חלקים אדומים: ${S.redGiven}/5 • ירוקים: ${S.greenGiven}/5`;
       show('pause');
     }
+    if (code === 'KeyV')nextPlanet();
     if (code === 'KeyC') openPick();
     if (code === 'KeyH') freeExplore ? openExploreMap() : toggleBuddyGuide();
     if (code === 'KeyG' && !freeExplore && !canGrow()) askBuddy();
@@ -5860,7 +7232,13 @@ $('bKeep').onclick = () => show('play');
 $('bSwap').onclick = openPick;
 $('bGuide').onclick = toggleBuddyGuide;
 $('bAskBuddy').onclick = askBuddy;
-$('bArmor').onclick = () => P.c.resize ? growHulkbuster(-1) : cycleArmor();
+$('bArmor').addEventListener('pointerdown',e=>{
+  if(P.c.id!=='goku')return;
+  e.preventDefault();flight.down=true;e.currentTarget.setPointerCapture(e.pointerId);
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])
+  $('bArmor').addEventListener(event,()=>flight.down=false);
+$('bArmor').onclick = () => P.c.id==='goku'?null:P.c.resize ? growHulkbuster(-1) : cycleArmor();
 $('bGrow').onclick = () => growHulkbuster();
 $('bPause').onclick = () => onKey('Escape');
 $('bMap').onclick = openExploreMap;
@@ -5878,7 +7256,7 @@ function makePortraits() {
   for (const c of CHARS) {
     const m = c.build();
     if (c.id === 'venom') m.elbows.forEach(elbow => elbow.rotation.x = -0.55);
-    m.root.rotation.y = c.id === 'hulk' ? 0.38 : 0.29; sc.add(m.root);
+    m.root.rotation.y = c.id==='godzilla' ? .82 : c.id === 'hulk' ? 0.38 : 0.29; sc.add(m.root);
     const distance = c.id === 'hulk' ? m.h * 2.28 + 0.91 : m.h * 2.12 + 0.91;
     cam.position.set(0, m.h * 0.55, distance); cam.lookAt(0, m.h * 0.5, 0);
     r.render(sc, cam); c.portrait = r.domElement.toDataURL(); sc.remove(m.root);
@@ -5890,17 +7268,27 @@ function makePortraits() {
 //  BOOT + LOOP
 // =====================================================================
 const morningSky=freeExplore ? makeMorningSky() : null;
+const paintHorizon=freeExplore?makeHorizon(morningSky):null;
+const paintClouds=freeExplore?makeCloudLayer():null;
+const distanceTint=new THREE.Color('#527a8c');
 if(freeExplore){
   scene.fog.color.copy(dawnHaze);
   scene.background.copy(dawnHaze);
   configureFreeExplore();
 }
 load();
-const requestedHero = new URLSearchParams(location.search).get('hero');
+const heroKey = new URLSearchParams(location.search).get('hero');
+const requestedHero = heroKey==='heartbreaker'?'roboHeart':heroKey;
 const requestedForm = Math.max(0,['normal','super','hyper'].indexOf(new URLSearchParams(location.search).get('form')));
-if (freeExplore && ['venom','sponge','hulk','patrick','sonic'].includes(requestedHero))
+if (freeExplore && ['venom','sponge','hulk','patrick','sonic','godzilla','goku','roboHeart'].includes(requestedHero))
   P.ci = CHARS.findIndex(c => c.id === requestedHero);
 buildWorld();
+const citadel=freeExplore?makeCitadel():null;
+const updateReef=freeExplore?buildReef():null;
+const plazaFort=freeExplore ? makePlazaFort() : null;
+const impactGlow=freeExplore ? pickupGlow(world,'#ffbd54',0,1) : null;
+let impactLife=0;
+if(impactGlow)impactGlow.visible=false;
 // re-apply saved giant progress
 for (const gi of giants) {
   const done = gi.color === 'red' ? S.redGiven >= 5 : S.greenGiven >= 5;
@@ -5948,7 +7336,12 @@ function frame(now) {
     renderer.shadowMap.needsUpdate = true;
     nextShadow = now + 65;
   }
-  if(compactDisplay) renderer.shadowMap.enabled=!aerialView;
+  // The 80-unit shadow map cannot cover a giant. Skip that pass overhead
+  // and refresh immediately when returning to the close camera.
+  if(freeExplore && renderer.shadowMap.enabled===aerialView){
+    renderer.shadowMap.enabled=!aerialView;
+    if(!aerialView)renderer.shadowMap.needsUpdate=true;
+  }
   if(morningSky){
     morningSky.position.copy(camera.position);
     morningSky.scale.setScalar(camera.far*0.94);
@@ -5957,6 +7350,17 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 show('menu');
+const destinationKey=new URLSearchParams(location.search).get('place');
+if(freeExplore && ['goku','roboHeart'].includes(requestedHero) && !destinationKey)startPlay();
+if(freeExplore && ['castle','deck','fort','reef'].includes(destinationKey))startPlay(CITY[destinationKey]);
+// A direct preview shares the same size state as normal growth.
+if(freeExplore && requestedHero==='godzilla' && new URLSearchParams(location.search).get('size')==='300'
+    && (!destinationKey || destinationKey==='fort')){
+  if(!started)startPlay();
+  P.grow=growMax();applyGrowScale(growCfg().sizes[P.grow]);refreshPlayerArmor();
+  camTarget.set(P.pos.x,P.pos.y+P.h*.59,P.pos.z);
+  BUD.sayT=0;
+}
 requestAnimationFrame(frame);
 </script>
 </body>
